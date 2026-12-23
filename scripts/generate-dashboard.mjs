@@ -14,7 +14,8 @@
  *   GITHUB_TOKEN   Token with public profile read access (required)
  */
 
-import { mkdir, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -1226,12 +1227,36 @@ const data = await fetchDashboardData();
 const assetsDir = resolve(ROOT, "assets");
 await mkdir(assetsDir, { recursive: true });
 
+const rendered = new Map();
 for (const themeName of THEME_ORDER) {
   const T = THEMES[themeName];
-  await writeFile(resolve(assetsDir, `hero-${themeName}.svg`), renderHero(data, T), "utf8");
-  await writeFile(resolve(assetsDir, `dashboard-${themeName}.svg`), renderDashboard(data, T), "utf8");
+  rendered.set(`hero-${themeName}.svg`, renderHero(data, T));
+  rendered.set(`dashboard-${themeName}.svg`, renderDashboard(data, T));
+}
+for (const [filename, content] of rendered) {
+  await writeFile(resolve(assetsDir, filename), content, "utf8");
+}
+
+// Cache-busting: GitHub and its image proxy cache SVGs under the same URL. Changing the query
+// version only when rendered content changes forces a fresh fetch without creating empty commits.
+const assetVersion = createHash("sha256")
+  .update([...rendered.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, content]) => content).join("\n"))
+  .digest("hex")
+  .slice(0, 10);
+const readmePath = resolve(ROOT, "README.md");
+try {
+  const readme = await readFile(readmePath, "utf8");
+  const updated = readme.replace(
+    /(\.\/assets\/(?:hero|dashboard)-(?:light|dark)\.svg)(?:\?v=[a-z0-9]+)?/g,
+    `$1?v=${assetVersion}`,
+  );
+  if (updated !== readme) {
+    await writeFile(readmePath, updated, "utf8");
+  }
+} catch (error) {
+  console.warn(`Could not update README asset versions: ${error.message}`);
 }
 
 console.log(
-  `Dashboard updated for @${LOGIN} (light + dark): ${data.stats.contributions} contributions (${data.stats.restrictedContributions} private), ${data.stats.commits} public commits, ${data.stats.repos} public repos, ${data.stats.stars} stars, ${data.stats.followers} followers, ${data.languages.length} public languages.`,
+  `Dashboard updated for @${LOGIN} (light + dark, asset v${assetVersion}): ${data.stats.contributions} contributions (${data.stats.restrictedContributions} private), ${data.stats.commits} public commits, ${data.stats.repos} public repos, ${data.stats.stars} stars, ${data.stats.followers} followers, ${data.languages.length} public languages.`,
 );
