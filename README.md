@@ -1,15 +1,15 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg?v=c661e94ec0">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg?v=c661e94ec0">
-  <img src="./assets/hero-light.svg?v=c661e94ec0" alt="Aaron Chung — Staff Software Engineer. AI platforms, real-time data, and full-stack products at scale." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg?v=f1dcd60e84">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg?v=f1dcd60e84">
+  <img src="./assets/hero-light.svg?v=f1dcd60e84" alt="Aaron Chung — Staff Software Engineer. AI platforms, real-time data, and full-stack products at scale." width="100%">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dashboard-dark.svg?v=c661e94ec0">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/dashboard-light.svg?v=c661e94ec0">
-  <img src="./assets/dashboard-light.svg?v=c661e94ec0" alt="Live GitHub dashboard for Aaron Chung: contributions, commits, public repositories, stars, followers, contribution heatmap, monthly cadence, language breakdown, engineering breadth radar, and project spotlight." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/dashboard-dark.svg?v=f1dcd60e84">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/dashboard-light.svg?v=f1dcd60e84">
+  <img src="./assets/dashboard-light.svg?v=f1dcd60e84" alt="Live GitHub dashboard for Aaron Chung: contributions, commits, public repositories, stars, followers, contribution heatmap, monthly cadence, language breakdown, engineering breadth radar, and project spotlight." width="100%">
 </picture>
 
 <br/>
