@@ -15,7 +15,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -1233,23 +1233,42 @@ for (const themeName of THEME_ORDER) {
   rendered.set(`hero-${themeName}.svg`, renderHero(data, T));
   rendered.set(`dashboard-${themeName}.svg`, renderDashboard(data, T));
 }
-for (const [filename, content] of rendered) {
-  await writeFile(resolve(assetsDir, filename), content, "utf8");
-}
 
-// Cache-busting: GitHub and its image proxy cache SVGs under the same URL. Changing the query
-// version only when rendered content changes forces a fresh fetch without creating empty commits.
+// GitHub's raw endpoint and image proxy cache aggressively by path (even across query strings).
+// Version the dashboard filenames by content hash so every real data change points the README at
+// a brand-new path and is visible immediately; delete superseded versioned files to keep the repo clean.
 const assetVersion = createHash("sha256")
   .update([...rendered.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, content]) => content).join("\n"))
   .digest("hex")
   .slice(0, 10);
+
+const dashboardFiles = new Map([
+  [`dashboard-light-${assetVersion}.svg`, rendered.get("dashboard-light.svg")],
+  [`dashboard-dark-${assetVersion}.svg`, rendered.get("dashboard-dark.svg")],
+]);
+await writeFile(resolve(assetsDir, "hero-light.svg"), rendered.get("hero-light.svg"), "utf8");
+await writeFile(resolve(assetsDir, "hero-dark.svg"), rendered.get("hero-dark.svg"), "utf8");
+for (const [filename, content] of dashboardFiles) {
+  await writeFile(resolve(assetsDir, filename), content, "utf8");
+}
+for (const filename of await readdir(assetsDir)) {
+  if (
+    /^dashboard-(?:light|dark)(?:-[a-f0-9]{10})?\.svg$/.test(filename) &&
+    !dashboardFiles.has(filename)
+  ) {
+    await unlink(resolve(assetsDir, filename));
+  }
+}
+
 const readmePath = resolve(ROOT, "README.md");
 try {
   const readme = await readFile(readmePath, "utf8");
-  const updated = readme.replace(
-    /(\.\/assets\/(?:hero|dashboard)-(?:light|dark)\.svg)(?:\?v=[a-z0-9]+)?/g,
-    `$1?v=${assetVersion}`,
-  );
+  const updated = readme
+    .replace(/(\.\/assets\/hero-(?:light|dark)\.svg)(?:\?v=[a-z0-9]+)?/g, "$1")
+    .replace(
+      /(\.\/assets\/dashboard-(?:light|dark))(?:-[a-f0-9]{10})?\.svg(?:\?v=[a-z0-9]+)?/g,
+      `$1-${assetVersion}.svg`,
+    );
   if (updated !== readme) {
     await writeFile(readmePath, updated, "utf8");
   }

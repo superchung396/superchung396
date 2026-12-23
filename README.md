@@ -1,15 +1,15 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg?v=f1dcd60e84">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg?v=f1dcd60e84">
-  <img src="./assets/hero-light.svg?v=f1dcd60e84" alt="Aaron Chung — Staff Software Engineer. AI platforms, real-time data, and full-stack products at scale." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg">
+  <img src="./assets/hero-light.svg" alt="Aaron Chung — Staff Software Engineer. AI platforms, real-time data, and full-stack products at scale." width="100%">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dashboard-dark.svg?v=f1dcd60e84">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/dashboard-light.svg?v=f1dcd60e84">
-  <img src="./assets/dashboard-light.svg?v=f1dcd60e84" alt="Live GitHub dashboard for Aaron Chung: contributions, commits, public repositories, stars, followers, contribution heatmap, monthly cadence, language breakdown, engineering breadth radar, and project spotlight." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/dashboard-dark-f1dcd60e84.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/dashboard-light-f1dcd60e84.svg">
+  <img src="./assets/dashboard-light-f1dcd60e84.svg" alt="Live GitHub dashboard for Aaron Chung: contributions, commits, public repositories, stars, followers, contribution heatmap, monthly cadence, language breakdown, engineering breadth radar, and project spotlight." width="100%">
 </picture>
 
 <br/>
@@ -39,4 +39,4 @@ I'm a **Staff Software Engineer** with **10+ years** of experience building and 
 
 </div>
 
-<!-- This dashboard auto-switches between GitHub-matched light and dark themes and refreshes every 5 minutes via GitHub Actions. A content-hash query is updated only when data changes so GitHub's image cache stays fresh. -->
+<!-- This dashboard auto-switches between GitHub-matched light and dark themes and refreshes every 5 minutes via GitHub Actions. Dashboard filenames include a content hash updated only when data changes so GitHub's image cache stays fresh. -->
