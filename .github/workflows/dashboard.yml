@@ -38,7 +38,7 @@ jobs:
 
       - name: Commit refreshed dashboard
         run: |
-          git add assets/hero.svg assets/dashboard.svg
+          git add assets/hero-light.svg assets/hero-dark.svg assets/dashboard-light.svg assets/dashboard-dark.svg
           if git diff --cached --quiet; then
             echo "Dashboard is already up to date."
             exit 0

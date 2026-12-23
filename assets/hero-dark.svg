@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="heroTitle heroDesc">
+  <title id="heroTitle">Aaron Chung — Staff Software Engineer</title>
+  <desc id="heroDesc">10+ years turning complex systems into products used by millions. AI platforms, real-time data, full-stack products and systems at scale.</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
+      .pulse { animation: heroPulse 2.6s ease-in-out infinite; }
+      .flow { animation: heroFlow 1.8s linear infinite; }
+      .spin { animation: heroSpin 52s linear infinite; transform-origin: 985px 174px; transform-box: view-box; }
+      @keyframes heroPulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+      @keyframes heroFlow { to { stroke-dashoffset: -20; } }
+      @keyframes heroSpin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .pulse, .flow, .spin { animation: none !important; } }
+    </style>
+    <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/>
+      <stop offset=".55" stop-color="#0d1117"/>
+      <stop offset="1" stop-color="#010409"/>
+    </linearGradient>
+    <radialGradient id="heroGlowA" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#2da44e" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#2da44e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="heroGlowB" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#8250df" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#8250df" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="heroHub" cx="50%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#12372a"/>
+      <stop offset=".55" stop-color="#0d2235"/>
+      <stop offset="1" stop-color="#0d1117"/>
+    </radialGradient>
+    <linearGradient id="heroBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f7d4a"/>
+      <stop offset=".45" stop-color="#30363d"/>
+      <stop offset="1" stop-color="#6e40c9"/>
+    </linearGradient>
+    <linearGradient id="heroName" x1="0" y1="0" x2="1" y2=".2">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".65" stop-color="#d2f8d8"/>
+      <stop offset="1" stop-color="#7ee787"/>
+    </linearGradient>
+    <linearGradient id="heroRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3fb950"/>
+      <stop offset=".5" stop-color="#58a6ff"/>
+      <stop offset="1" stop-color="#bc8cff"/>
+    </linearGradient>
+    <linearGradient id="heroFadeLeft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0d1117" stop-opacity=".96"/>
+      <stop offset=".7" stop-color="#0d1117" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#0d1117" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="heroDots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1.2" cy="1.2" r="1.05" fill="#30363d" opacity=".8"/>
+    </pattern>
+    <clipPath id="heroClip"><rect width="1200" height="340" rx="26"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#heroClip)">
+    <rect width="1200" height="340" fill="url(#heroBg)"/>
+    <rect width="1200" height="340" fill="url(#heroDots)" opacity="0.55"/>
+    <rect x="0" y="0" width="750" height="340" fill="url(#heroFadeLeft)"/>
+    <circle cx="120" cy="300" r="360" fill="url(#heroGlowA)"/>
+    <circle cx="1050" cy="80" r="320" fill="url(#heroGlowB)"/>
+
+    <!-- faint technical arcs -->
+    <g fill="none" stroke="#21262d" stroke-width="1" opacity=".7">
+      <path d="M 720,340 A 330,330 0 0 1 860,-10"/>
+      <path d="M 770,340 A 280,280 0 0 1 900,-10"/>
+      <path d="M 630,0 H 1200"/>
+      <path d="M 680,340 H 1200"/>
+    </g>
+
+    <!-- left: identity -->
+    <circle class="pulse" cx="69" cy="66" r="4.2" fill="#7ee787"/>
+    <circle cx="69" cy="66" r="8" fill="#7ee787" opacity=".14"/>
+    <text x="83" y="71" class="mono" font-size="12.5" font-weight="600" letter-spacing="1.9" fill="#7ee787">GITHUB PROFILE  /  @SUPERCHUNG396</text>
+
+    <text x="62" y="152" font-size="68" font-weight="800" letter-spacing="-2" fill="url(#heroName)">Aaron Chung</text>
+    <rect x="64" y="170" width="58" height="4" rx="2" fill="#3fb950"/>
+    <rect x="128" y="170" width="20" height="4" rx="2" fill="#58a6ff" opacity=".8"/>
+
+    <text x="64" y="209">
+      <tspan font-size="26" font-weight="700" fill="#7ee787">Staff Software Engineer</tspan>
+      <tspan dx="13" font-size="22" fill="#7d8590">/</tspan>
+      <tspan dx="13" font-size="21" font-weight="500" fill="#c9d1d9">AI · Real-time · Full-stack</tspan>
+    </text>
+    <text x="64" y="241" font-size="17.5" fill="#8b949e">10+ years turning complex systems into products used by millions.</text>
+    
+        <rect x="64" y="266" width="128" height="32" rx="16" fill="#12261e" stroke="#2ea043"/>
+        <text x="128" y="286.5" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" letter-spacing=".9" fill="#7ee787">AI PLATFORMS</text>
+        <rect x="202" y="266" width="144" height="32" rx="16" fill="#161b22" stroke="#30363d"/>
+        <text x="274" y="286.5" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" letter-spacing=".9" fill="#c9d1d9">REAL-TIME DATA</text>
+        <rect x="356" y="266" width="111" height="32" rx="16" fill="#161b22" stroke="#30363d"/>
+        <text x="411.5" y="286.5" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" letter-spacing=".9" fill="#c9d1d9">FULL-STACK</text>
+        <rect x="477" y="266" width="160" height="32" rx="16" fill="#161b22" stroke="#30363d"/>
+        <text x="557" y="286.5" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" letter-spacing=".9" fill="#c9d1d9">SYSTEMS AT SCALE</text>
+
+    <!-- right: engineering constellation -->
+    <circle cx="985" cy="174" r="132" fill="none" stroke="#30363d" stroke-width="1"/>
+    <circle cx="985" cy="174" r="146" fill="none" stroke="#21262d" stroke-width="1" stroke-dasharray="2 10"/>
+    <circle class="spin" cx="985" cy="174" r="106" fill="none" stroke="url(#heroRing)" stroke-width="1.4" stroke-opacity=".75" stroke-dasharray="3 10" stroke-linecap="round"/>
+
+    
+        <line class="flow" x1="985" y1="87" x2="985" y2="63" stroke="#3fb950" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="3 7" stroke-linecap="round"/>
+        <circle cx="985" cy="54" r="9" fill="#3fb950" opacity=".13"/>
+        <circle cx="985" cy="54" r="4.2" fill="#3fb950"/>
+        <text x="985" y="34" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" letter-spacing="1.4" fill="#8b949e">AI</text>
+        <line class="flow" x1="1060.34" y1="130.5" x2="1081.13" y2="118.5" stroke="#58a6ff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="3 7" stroke-linecap="round"/>
+        <circle cx="1088.92" cy="114" r="9" fill="#58a6ff" opacity=".13"/>
+        <circle cx="1088.92" cy="114" r="4.2" fill="#58a6ff"/>
+        <text x="1101.92" y="118" text-anchor="start" class="mono" font-size="11.5" font-weight="600" letter-spacing="1.4" fill="#8b949e">DATA</text>
+        <line class="flow" x1="1060.34" y1="217.5" x2="1081.13" y2="229.5" stroke="#bc8cff" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="3 7" stroke-linecap="round"/>
+        <circle cx="1088.92" cy="234" r="9" fill="#bc8cff" opacity=".13"/>
+        <circle cx="1088.92" cy="234" r="4.2" fill="#bc8cff"/>
+        <text x="1101.92" y="238" text-anchor="start" class="mono" font-size="11.5" font-weight="600" letter-spacing="1.4" fill="#8b949e">CLOUD</text>
+        <line class="flow" x1="985" y1="261" x2="985" y2="285" stroke="#e3b341" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="3 7" stroke-linecap="round"/>
+        <circle cx="985" cy="294" r="9" fill="#e3b341" opacity=".13"/>
+        <circle cx="985" cy="294" r="4.2" fill="#e3b341"/>
+        <text x="985" y="319" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" letter-spacing="1.4" fill="#8b949e">REACT</text>
+        <line class="flow" x1="909.66" y1="217.5" x2="888.87" y2="229.5" stroke="#f778ba" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="3 7" stroke-linecap="round"/>
+        <circle cx="881.08" cy="234" r="9" fill="#f778ba" opacity=".13"/>
+        <circle cx="881.08" cy="234" r="4.2" fill="#f778ba"/>
+        <text x="868.08" y="238" text-anchor="end" class="mono" font-size="11.5" font-weight="600" letter-spacing="1.4" fill="#8b949e">KAFKA</text>
+        <line class="flow" x1="909.66" y1="130.5" x2="888.87" y2="118.5" stroke="#39c5cf" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="3 7" stroke-linecap="round"/>
+        <circle cx="881.08" cy="114" r="9" fill="#39c5cf" opacity=".13"/>
+        <circle cx="881.08" cy="114" r="4.2" fill="#39c5cf"/>
+        <text x="868.08" y="118" text-anchor="end" class="mono" font-size="11.5" font-weight="600" letter-spacing="1.4" fill="#8b949e">GO</text>
+
+    <circle cx="985" cy="174" r="96" fill="#39d353" opacity="0.06"/>
+    <circle cx="985" cy="174" r="80" fill="url(#heroHub)" stroke="url(#heroRing)" stroke-width="1.6"/>
+    <circle cx="985" cy="174" r="71" fill="none" stroke="#22435c" stroke-width="1" stroke-dasharray="2 5" opacity=".85"/>
+    <text x="985" y="181" text-anchor="middle" font-size="48" font-weight="800" letter-spacing="-1" fill="url(#heroName)">AC</text>
+    <text x="985" y="203" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" letter-spacing="2.2" fill="#7ee787">10+ YRS</text>
+    <circle class="pulse" cx="985" cy="94" r="3.4" fill="#3fb950"/>
+    <circle class="pulse" cx="742" cy="58" r="1.8" fill="#3fb950" opacity=".75" style="animation-duration:2.8s;animation-delay:0s"/><circle class="pulse" cx="790" cy="272" r="1.8" fill="#58a6ff" opacity=".75" style="animation-duration:3.6s;animation-delay:.4s"/><circle class="pulse" cx="835" cy="86" r="1.8" fill="#bc8cff" opacity=".75" style="animation-duration:3.2s;animation-delay:.9s"/><circle class="pulse" cx="1138" cy="72" r="1.8" fill="#3fb950" opacity=".75" style="animation-duration:3.9s;animation-delay:.2s"/><circle class="pulse" cx="1142" cy="270" r="1.8" fill="#f778ba" opacity=".75" style="animation-duration:2.9s;animation-delay:.6s"/><circle class="pulse" cx="706" cy="176" r="1.8" fill="#bc8cff" opacity=".75" style="animation-duration:4.1s;animation-delay:1.2s"/><circle class="pulse" cx="1112" cy="184" r="1.8" fill="#58a6ff" opacity=".75" style="animation-duration:3.4s;animation-delay:1.5s"/>
+  </g>
+
+  <rect x=".75" y=".75" width="1198.5" height="338.5" rx="26" fill="none" stroke="url(#heroBorder)" stroke-width="1.5"/>
+</svg>

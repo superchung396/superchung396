@@ -1,8 +1,16 @@
 <div align="center">
 
-<img src="./assets/hero.svg" alt="Aaron Chung — Staff Software Engineer. AI platforms, real-time data, and full-stack products at scale." width="100%" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg">
+  <img src="./assets/hero-light.svg" alt="Aaron Chung — Staff Software Engineer. AI platforms, real-time data, and full-stack products at scale." width="100%">
+</picture>
 
-<img src="./assets/dashboard.svg" alt="Live GitHub dashboard for Aaron Chung: contributions, commits, public repositories, stars, followers, contribution heatmap, monthly cadence, language breakdown, engineering breadth radar, and project spotlight." width="100%" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/dashboard-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/dashboard-light.svg">
+  <img src="./assets/dashboard-light.svg" alt="Live GitHub dashboard for Aaron Chung: contributions, commits, public repositories, stars, followers, contribution heatmap, monthly cadence, language breakdown, engineering breadth radar, and project spotlight." width="100%">
+</picture>
 
 <br/>
 
@@ -31,4 +39,4 @@ I'm a **Staff Software Engineer** with **10+ years** of experience building and 
 
 </div>
 
-<!-- This dashboard refreshes daily from live GitHub data via GitHub Actions. -->
+<!-- This dashboard auto-switches between GitHub-matched light and dark themes and refreshes daily via GitHub Actions. -->
