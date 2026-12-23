@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1140" viewBox="0 0 1200 1140" role="img" aria-labelledby="dashTitle dashDesc">
   <title id="dashTitle">Aaron Chung — Live GitHub Dashboard</title>
-  <desc id="dashDesc">Contributions: 7; public repositories: 2; stars: 0; followers: 0. Top languages: TypeScript 61%, JavaScript 36%, CSS 2.2%, HTML 0.9%. Spotlight repository: Portfolio.</desc>
+  <desc id="dashDesc">Contributions: 7; public repositories: 2; stars: 0; followers: 0. Top languages: TypeScript 58%, JavaScript 39%, CSS 2.1%, HTML 0.8%. Spotlight repository: Portfolio.</desc>
   
   <defs>
     <style>
@@ -161,44 +161,44 @@
   <g>
     <rect x="730" y="230" width="430" height="460" rx="20" fill="url(#panelFill)" stroke="#30363d"/>
     <text x="758" y="268" class="mono" font-size="14.5" font-weight="700" letter-spacing="1.9" fill="#e6edf3">LANGUAGE DNA</text>
-    <text x="758" y="293" font-size="13.5" fill="#8b949e">132 KB across public repositories</text>
+    <text x="758" y="293" font-size="13.5" fill="#8b949e">138 KB across public repositories</text>
 
     <circle class="spin-slow" cx="945" cy="396" r="89" fill="none" stroke="#30363d" stroke-width="1.2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".85"/>
     <circle cx="945" cy="396" r="72" fill="none" stroke="#21262d" stroke-width="22"/>
     <g transform="rotate(-90 945 396)">
-      <circle cx="945" cy="396" r="72" fill="none" stroke="#58a6ff" stroke-width="22" stroke-dasharray="270.41 181.98" stroke-dashoffset="0"/>
-      <circle cx="945" cy="396" r="72" fill="none" stroke="#e3b341" stroke-width="22" stroke-dasharray="160.15 292.24" stroke-dashoffset="-274.41"/>
-      <circle cx="945" cy="396" r="72" fill="none" stroke="#bc8cff" stroke-width="22" stroke-dasharray="5.89 446.5" stroke-dashoffset="-438.56"/>
-      <circle cx="945" cy="396" r="72" fill="none" stroke="#ffa657" stroke-width="22" stroke-dasharray="0.2 452.19" stroke-dashoffset="-448.45"/>
+      <circle cx="945" cy="396" r="72" fill="none" stroke="#58a6ff" stroke-width="22" stroke-dasharray="258.77 193.62" stroke-dashoffset="0"/>
+      <circle cx="945" cy="396" r="72" fill="none" stroke="#e3b341" stroke-width="22" stroke-dasharray="172.38 280.01" stroke-dashoffset="-262.77"/>
+      <circle cx="945" cy="396" r="72" fill="none" stroke="#bc8cff" stroke-width="22" stroke-dasharray="5.47 446.92" stroke-dashoffset="-439.14"/>
+      <circle cx="945" cy="396" r="72" fill="none" stroke="#ffa657" stroke-width="22" stroke-dasharray="0.2 452.19" stroke-dashoffset="-448.62"/>
     </g>
     <circle cx="945" cy="396" r="57" fill="none" stroke="#21262d" stroke-width="1" opacity=".8"/>
-    <text x="945" y="393" text-anchor="middle" font-size="27" font-weight="800" letter-spacing="-.6" fill="#e6edf3">132 KB</text>
+    <text x="945" y="393" text-anchor="middle" font-size="27" font-weight="800" letter-spacing="-.6" fill="#e6edf3">138 KB</text>
     <text x="945" y="413" text-anchor="middle" class="mono" font-size="10.2" font-weight="600" letter-spacing="1.3" fill="#8b949e">4 LANGUAGES</text>
     
         <circle cx="765" cy="516" r="8" fill="#58a6ff" opacity=".15"/>
         <circle cx="765" cy="516" r="4.8" fill="#58a6ff"/>
         <text x="780" y="521" font-size="15" font-weight="600" fill="#e6edf3">TypeScript</text>
-        <text x="1132" y="521" text-anchor="end" font-size="14" font-weight="700" fill="#e6edf3">61%</text>
+        <text x="1132" y="521" text-anchor="end" font-size="14" font-weight="700" fill="#e6edf3">58%</text>
         <rect x="780" y="530" width="352" height="4" rx="2" fill="#21262d"/>
-        <rect x="780" y="530" width="213.52" height="4" rx="2" fill="#58a6ff"/>
+        <rect x="780" y="530" width="204.46" height="4" rx="2" fill="#58a6ff"/>
         <circle cx="765" cy="551.25" r="8" fill="#e3b341" opacity=".15"/>
         <circle cx="765" cy="551.25" r="4.8" fill="#e3b341"/>
         <text x="780" y="556.25" font-size="15" font-weight="600" fill="#e6edf3">JavaScript</text>
-        <text x="1132" y="556.25" text-anchor="end" font-size="14" font-weight="700" fill="#e6edf3">36%</text>
+        <text x="1132" y="556.25" text-anchor="end" font-size="14" font-weight="700" fill="#e6edf3">39%</text>
         <rect x="780" y="565.25" width="352" height="4" rx="2" fill="#21262d"/>
-        <rect x="780" y="565.25" width="127.72" height="4" rx="2" fill="#e3b341"/>
+        <rect x="780" y="565.25" width="137.24" height="4" rx="2" fill="#e3b341"/>
         <circle cx="765" cy="586.5" r="8" fill="#bc8cff" opacity=".15"/>
         <circle cx="765" cy="586.5" r="4.8" fill="#bc8cff"/>
         <text x="780" y="591.5" font-size="15" font-weight="600" fill="#e6edf3">CSS</text>
-        <text x="1132" y="591.5" text-anchor="end" font-size="14" font-weight="700" fill="#e6edf3">2.2%</text>
+        <text x="1132" y="591.5" text-anchor="end" font-size="14" font-weight="700" fill="#e6edf3">2.1%</text>
         <rect x="780" y="600.5" width="352" height="4" rx="2" fill="#21262d"/>
-        <rect x="780" y="600.5" width="7.7" height="4" rx="2" fill="#bc8cff"/>
+        <rect x="780" y="600.5" width="7.37" height="4" rx="2" fill="#bc8cff"/>
         <circle cx="765" cy="621.75" r="8" fill="#ffa657" opacity=".15"/>
         <circle cx="765" cy="621.75" r="4.8" fill="#ffa657"/>
         <text x="780" y="626.75" font-size="15" font-weight="600" fill="#e6edf3">HTML</text>
-        <text x="1132" y="626.75" text-anchor="end" font-size="14" font-weight="700" fill="#e6edf3">0.9%</text>
+        <text x="1132" y="626.75" text-anchor="end" font-size="14" font-weight="700" fill="#e6edf3">0.8%</text>
         <rect x="780" y="635.75" width="352" height="4" rx="2" fill="#21262d"/>
-        <rect x="780" y="635.75" width="3.07" height="4" rx="2" fill="#ffa657"/>
+        <rect x="780" y="635.75" width="2.94" height="4" rx="2" fill="#ffa657"/>
   </g>
     
   <g>
