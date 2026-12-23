@@ -2,8 +2,8 @@ name: Refresh profile dashboard
 
 on:
   schedule:
-    # Near-real-time refresh: every 15 minutes. GitHub may delay scheduled jobs during peak load.
-    - cron: "*/15 * * * *"
+    # Near-real-time refresh: GitHub's minimum schedule interval is 5 minutes (may be delayed during peak load).
+    - cron: "*/5 * * * *"
   workflow_dispatch:
   repository_dispatch:
     types: [profile-activity]

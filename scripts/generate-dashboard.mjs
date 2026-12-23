@@ -50,6 +50,8 @@ const PERSON = {
 const REPO_BLURBS = {
   Portfolio:
     "Animated, data-driven portfolio built with React, TypeScript, Vite, Tailwind CSS, Framer Motion and D3.",
+  "tradecore-paper-trading":
+    "Paper-trading platform: Java, Spring Boot, Go, FastAPI, React, TypeScript, Kafka, PostgreSQL, Redis.",
 };
 
 // ---------------------------------------------------------------------------
@@ -483,7 +485,8 @@ async function fetchDashboardData() {
   const now = new Date();
   const currentYear = now.getUTCFullYear();
   const reposThisYear = repos.filter((r) => new Date(r.createdAt).getUTCFullYear() === currentYear).length;
-  const spotlight = repos.find((r) => r.name === "Portfolio") || repos[0] || null;
+  // Repositories are ordered by PUSHED_AT DESC, so the newest public project gets the spotlight.
+  const spotlight = repos[0] || null;
 
   let spotlightLanguages = [];
   if (spotlight) {
@@ -496,6 +499,7 @@ async function fetchDashboardData() {
   }
 
   const syncDate = now.toISOString().slice(0, 10);
+  const syncTime = `${now.toISOString().slice(11, 16)} UTC`;
 
   return {
     user,
@@ -523,6 +527,7 @@ async function fetchDashboardData() {
       reposThisYear,
       currentYear,
       syncDate,
+      syncTime,
     },
     spotlight: spotlight
       ? {
@@ -827,10 +832,10 @@ function renderDashboard(data, T) {
     <rect x="${M}" y="40" width="5" height="23" rx="2.5" fill="url(#accentGrad)"/>
     <text x="${M + 17}" y="59" class="mono" font-size="19" font-weight="700" letter-spacing="2.4" fill="${T.textStrong}">GITHUB DASHBOARD</text>
     <text x="${M + 260}" y="59" class="mono" font-size="12" font-weight="500" letter-spacing="1.4" fill="${T.textMuted}">/ LIVE TELEMETRY</text>
-    <rect x="932" y="38" width="228" height="32" rx="16" fill="${T.pillGoodFill}" stroke="${T.pillGoodStroke}"/>
-    <circle class="pulse" cx="952" cy="54" r="4" fill="${T.greenBright}"/>
-    <circle cx="952" cy="54" r="7.5" fill="${T.greenBright}" opacity=".14"/>
-    <text x="964" y="58.5" class="mono" font-size="11.5" font-weight="600" letter-spacing="1" fill="${T.pillGoodText}">SYNCED · ${esc(stats.syncDate)}</text>
+    <rect x="888" y="38" width="272" height="32" rx="16" fill="${T.pillGoodFill}" stroke="${T.pillGoodStroke}"/>
+    <circle class="pulse" cx="908" cy="54" r="4" fill="${T.greenBright}"/>
+    <circle cx="908" cy="54" r="7.5" fill="${T.greenBright}" opacity=".14"/>
+    <text x="920" y="58.5" class="mono" font-size="11.2" font-weight="600" letter-spacing=".9" fill="${T.pillGoodText}">SYNCED · ${esc(stats.syncDate)} ${esc(stats.syncTime)}</text>
   </g>`;
 
   // --- KPI cards -----------------------------------------------------------
@@ -1150,11 +1155,12 @@ function renderDashboard(data, T) {
       .map((line, i) => `<text x="700" y="${888 + i * 20}" font-size="14.5" fill="${T.textBody}">${esc(line)}</text>`)
       .join("");
     const lastPush = formatDateUTC(repo.pushedAt);
+    const repoNameSize = repo.name.length > 22 ? 17 : repo.name.length > 16 ? 20 : 24;
     spotlightInner = `
     <rect x="678" y="790" width="454" height="232" rx="16" fill="url(#spotFill)" stroke="${T.spotStroke}"/>
     <rect x="700" y="812" width="44" height="44" rx="12" fill="url(#accentGrad)"/>
     <text x="722" y="841" text-anchor="middle" class="mono" font-size="18" font-weight="800" fill="${T.iconTileText}">&lt;/&gt;</text>
-    <text x="758" y="835" font-size="24" font-weight="750" letter-spacing="-.3" fill="${T.textStrong}">${esc(repo.name)}</text>
+    <text x="758" y="835" font-size="${repoNameSize}" font-weight="750" letter-spacing="-.3" fill="${T.textStrong}">${esc(repo.name)}</text>
     <text x="758" y="855" class="mono" font-size="11.2" font-weight="500" letter-spacing=".3" fill="${T.textMuted}">${esc(LOGIN)} / ${esc(repo.name)}</text>
     <rect x="1062" y="812" width="70" height="24" rx="12" fill="${T.pillGoodFill}" stroke="${T.pillGoodStroke}"/>
     <text x="1097" y="828" text-anchor="middle" class="mono" font-size="9.8" font-weight="700" letter-spacing="1.2" fill="${T.pillGoodText}">PUBLIC</text>
@@ -1188,7 +1194,7 @@ function renderDashboard(data, T) {
   <g>
     <line x1="40" y1="1076" x2="1160" y2="1076" stroke="url(#dividerGrad)" stroke-width="1"/>
     <text x="${M}" y="1106" class="mono" font-size="10.8" font-weight="500" letter-spacing="1.2" fill="${T.footerText}">${esc(PERSON.name.toUpperCase())}  /  ${esc(PERSON.title.toUpperCase())}  /  ${esc(PERSON.handle.toUpperCase())}</text>
-    <text x="1160" y="1106" text-anchor="end" class="mono" font-size="10.8" font-weight="500" letter-spacing="1.2" fill="${T.footerText}">AUTO-REFRESHED EVERY 15 MIN VIA GITHUB ACTIONS</text>
+    <text x="1160" y="1106" text-anchor="end" class="mono" font-size="10.8" font-weight="500" letter-spacing="1.2" fill="${T.footerText}">AUTO-REFRESHED EVERY 5 MIN VIA GITHUB ACTIONS</text>
   </g>`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="dashTitle dashDesc">
