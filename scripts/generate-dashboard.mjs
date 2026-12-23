@@ -1,0 +1,1030 @@
+#!/usr/bin/env node
+/**
+ * Generates the GitHub profile dashboard SVGs from live GitHub data.
+ *
+ * Usage:
+ *   GITHUB_TOKEN=$(gh auth token) node scripts/generate-dashboard.mjs
+ *
+ * Env overrides:
+ *   PROFILE_LOGIN  GitHub login to visualise (default: superchung396)
+ *   GITHUB_TOKEN   Token with public profile read access (required)
+ */
+
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const LOGIN = process.env.PROFILE_LOGIN || "superchung396";
+const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+
+if (!TOKEN) {
+  console.error("Missing GITHUB_TOKEN (or GH_TOKEN). Set it before running this script.");
+  process.exit(1);
+}
+
+// ---------------------------------------------------------------------------
+// Personal profile content (sourced from the portfolio resume)
+// ---------------------------------------------------------------------------
+const PERSON = {
+  name: "Aaron Chung",
+  title: "Staff Software Engineer",
+  handle: `@${LOGIN}`,
+  heroLine: "Building AI platforms, real-time data systems & products at scale.",
+  heroTagline: "10+ years turning complex systems into products used by millions.",
+  heroPills: ["AI PLATFORMS", "REAL-TIME DATA", "FULL-STACK", "SYSTEMS AT SCALE"],
+  skillGroups: [
+    { label: "LANGUAGES", count: 10 },
+    { label: "BACKEND", count: 10 },
+    { label: "FRONTEND", count: 9 },
+    { label: "DATA", count: 9 },
+    { label: "CLOUD", count: 9 },
+    { label: "PROTOCOLS", count: 4 },
+  ],
+};
+
+// Friendly descriptions for repositories without a GitHub description.
+const REPO_BLURBS = {
+  Portfolio:
+    "Animated, data-driven portfolio built with React, TypeScript, Vite, Tailwind CSS, Framer Motion and D3.",
+};
+
+const LANGUAGE_COLORS = {
+  TypeScript: "#3b82f6",
+  JavaScript: "#facc15",
+  Python: "#38bdf8",
+  Go: "#22d3ee",
+  Java: "#fb923c",
+  Ruby: "#fb7185",
+  "C#": "#a78bfa",
+  "C++": "#f472b6",
+  C: "#94a3b8",
+  CSS: "#a78bfa",
+  SCSS: "#f472b6",
+  HTML: "#fb923c",
+  Shell: "#34d399",
+  Swift: "#f97316",
+  Kotlin: "#c084fc",
+  Rust: "#f87171",
+  PHP: "#818cf8",
+  Vue: "#34d399",
+  Svelte: "#fb923c",
+  Dockerfile: "#60a5fa",
+  Other: "#64748b",
+};
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const FONT_STACK = "'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif";
+const MONO_STACK = "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace";
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+const esc = (value = "") =>
+  String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+
+const nf = new Intl.NumberFormat("en-US");
+const fmt = (n) => nf.format(Number(n) || 0);
+const r2 = (n) => Math.round(n * 100) / 100;
+
+function formatBytes(bytes) {
+  if (!bytes) return "0 B";
+  if (bytes >= 1_000_000_000) return `${(bytes / 1_000_000_000).toFixed(1)} GB`;
+  if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`;
+  if (bytes >= 1_000) return `${Math.round(bytes / 1_000)} KB`;
+  return `${bytes} B`;
+}
+
+function formatPercent(fraction) {
+  const pct = fraction * 100;
+  if (pct === 0) return "0%";
+  if (pct < 0.1) return "<0.1%";
+  if (pct < 10) return `${pct.toFixed(1)}%`;
+  return `${Math.round(pct)}%`;
+}
+
+function formatDateUTC(value, { month = "short" } = {}) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+}
+
+function isoDay(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function wrapWords(text, maxChars, maxLines = 2) {
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  const lines = [];
+  let current = "";
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length > maxChars && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = candidate;
+    }
+  }
+  if (current) lines.push(current);
+  if (lines.length <= maxLines) return lines;
+  const clipped = lines.slice(0, maxLines);
+  const last = clipped[maxLines - 1];
+  clipped[maxLines - 1] = `${last.slice(0, Math.max(0, maxChars - 1)).replace(/\s+\S*$/, "")}…`;
+  return clipped;
+}
+
+// ---------------------------------------------------------------------------
+// Data
+// ---------------------------------------------------------------------------
+const QUERY = `
+  query Dashboard($login: String!) {
+    user(login: $login) {
+      login
+      name
+      bio
+      createdAt
+      followers { totalCount }
+      following { totalCount }
+      contributionsCollection {
+        contributionCalendar {
+          totalContributions
+          weeks {
+            contributionDays {
+              date
+              contributionCount
+              weekday
+            }
+          }
+        }
+        totalCommitContributions
+        totalPullRequestContributions
+        totalIssueContributions
+        totalPullRequestReviewContributions
+      }
+      repositories(
+        first: 100
+        ownerAffiliations: OWNER
+        privacy: PUBLIC
+        isFork: false
+        orderBy: { field: PUSHED_AT, direction: DESC }
+      ) {
+        totalCount
+        nodes {
+          name
+          description
+          url
+          stargazerCount
+          forkCount
+          pushedAt
+          createdAt
+          primaryLanguage { name color }
+          languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
+            edges {
+              size
+              node { name color }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+async function fetchDashboardData() {
+  const response = await fetch("https://api.github.com/graphql", {
+    method: "POST",
+    headers: {
+      Authorization: `bearer ${TOKEN}`,
+      "Content-Type": "application/json",
+      "User-Agent": `${LOGIN}-profile-dashboard`,
+    },
+    body: JSON.stringify({ query: QUERY, variables: { login: LOGIN } }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`GitHub GraphQL request failed (${response.status}): ${await response.text()}`);
+  }
+
+  const payload = await response.json();
+  if (payload.errors?.length) {
+    throw new Error(`GitHub GraphQL error: ${payload.errors.map((e) => e.message).join("; ")}`);
+  }
+
+  const user = payload.data?.user;
+  if (!user) throw new Error(`GitHub user "${LOGIN}" was not found.`);
+
+  const calendar = user.contributionsCollection.contributionCalendar;
+  const weeks = calendar.weeks;
+  const days = weeks.flatMap((week) => week.contributionDays).sort((a, b) => a.date.localeCompare(b.date));
+  const totalContributions = calendar.totalContributions;
+
+  // Monthly cadence for the 12 calendar months ending with the latest day.
+  const lastDay = days[days.length - 1];
+  const lastDate = new Date(`${lastDay.date}T00:00:00Z`);
+  const months = [];
+  for (let i = 11; i >= 0; i -= 1) {
+    const d = new Date(Date.UTC(lastDate.getUTCFullYear(), lastDate.getUTCMonth() - i, 1));
+    months.push({ key: isoDay(d).slice(0, 7), label: MONTHS[d.getUTCMonth()] });
+  }
+  const monthly = Object.fromEntries(months.map((m) => [m.key, 0]));
+  for (const day of days) {
+    const key = day.date.slice(0, 7);
+    if (key in monthly) monthly[key] += day.contributionCount;
+  }
+  const monthlyValues = months.map((m) => ({ ...m, value: monthly[m.key] }));
+
+  // Streak + activity calculations.
+  const activeDays = days.filter((d) => d.contributionCount > 0);
+  const activeMap = new Map(days.map((d) => [d.date, d.contributionCount]));
+  const peakDay = activeDays.reduce((best, d) => (d.contributionCount > (best?.contributionCount || 0) ? d : best), null);
+
+  let longestStreak = 0;
+  let run = 0;
+  let previous = null;
+  for (const day of days) {
+    if (day.contributionCount > 0) {
+      if (previous && (new Date(`${day.date}T00:00:00Z`) - new Date(`${previous.date}T00:00:00Z`)) / 86400000 === 1) {
+        run += 1;
+      } else {
+        run = 1;
+      }
+      longestStreak = Math.max(longestStreak, run);
+      previous = day;
+    } else {
+      run = 0;
+      previous = null;
+    }
+  }
+
+  let currentStreak = 0;
+  const lastKey = lastDay.date;
+  let cursor = new Date(`${lastKey}T00:00:00Z`);
+  if (!activeMap.get(lastKey)) cursor.setUTCDate(cursor.getUTCDate() - 1);
+  while (activeMap.get(isoDay(cursor))) {
+    currentStreak += 1;
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+  }
+
+  // Aggregate languages across all public, non-fork repositories.
+  const languageMap = new Map();
+  for (const repo of user.repositories.nodes) {
+    for (const edge of repo.languages.edges) {
+      const name = edge.node.name;
+      if (!languageMap.has(name)) {
+        languageMap.set(name, { name, bytes: 0, color: LANGUAGE_COLORS[name] || edge.node.color || "#64748b" });
+      }
+      languageMap.get(name).bytes += edge.size;
+    }
+  }
+  const allLanguages = [...languageMap.values()].sort((a, b) => b.bytes - a.bytes);
+  const totalBytes = allLanguages.reduce((sum, l) => sum + l.bytes, 0);
+  let languages = allLanguages.slice(0, 5).map((l) => ({ ...l, fraction: totalBytes ? l.bytes / totalBytes : 0 }));
+  if (allLanguages.length > 5) {
+    const rest = allLanguages.slice(5);
+    const bytes = rest.reduce((sum, l) => sum + l.bytes, 0);
+    languages.push({ name: "Other", bytes, color: LANGUAGE_COLORS.Other, fraction: totalBytes ? bytes / totalBytes : 0 });
+  }
+
+  const repos = user.repositories.nodes;
+  const totalStars = repos.reduce((sum, r) => sum + r.stargazerCount, 0);
+  const totalForks = repos.reduce((sum, r) => sum + r.forkCount, 0);
+  const now = new Date();
+  const currentYear = now.getUTCFullYear();
+  const reposThisYear = repos.filter((r) => new Date(r.createdAt).getUTCFullYear() === currentYear).length;
+  const spotlight = repos.find((r) => r.name === "Portfolio") || repos[0] || null;
+
+  let spotlightLanguages = [];
+  if (spotlight) {
+    const sum = spotlight.languages.edges.reduce((acc, e) => acc + e.size, 0);
+    spotlightLanguages = spotlight.languages.edges.slice(0, 5).map((edge) => ({
+      name: edge.node.name,
+      bytes: edge.size,
+      color: LANGUAGE_COLORS[edge.node.name] || edge.node.color || "#64748b",
+      fraction: sum ? edge.size / sum : 0,
+    }));
+  }
+
+  const hours = String(now.getUTCHours()).padStart(2, "0");
+  const syncDate = now.toISOString().slice(0, 10);
+
+  return {
+    user,
+    weeks,
+    days,
+    totalContributions,
+    commits: user.contributionsCollection.totalCommitContributions,
+    activeDays: activeDays.length,
+    peakDay,
+    currentStreak,
+    longestStreak,
+    monthlyValues,
+    languages,
+    totalBytes,
+    totalSkills: PERSON.skillGroups.reduce((sum, g) => sum + g.count, 0),
+    stats: {
+      contributions: totalContributions,
+      commits: user.contributionsCollection.totalCommitContributions,
+      repos: user.repositories.totalCount,
+      stars: totalStars,
+      forks: totalForks,
+      followers: user.followers.totalCount,
+      following: user.following.totalCount,
+      reposThisYear,
+      currentYear,
+      syncDate,
+      syncTime: `${hours}:00 UTC`,
+      updatedAt: now.toISOString(),
+    },
+    spotlight: spotlight
+      ? {
+          ...spotlight,
+          blurb: REPO_BLURBS[spotlight.name] || spotlight.description || "Public repository on GitHub.",
+          languages: spotlightLanguages,
+        }
+      : null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Hero SVG
+// ---------------------------------------------------------------------------
+function renderHero(data) {
+  const W = 1200;
+  const H = 340;
+  const cx = 985;
+  const cy = 174;
+  const nodeR = 120;
+  const hubR = 80;
+  const nodeColors = ["#7cf7d4", "#60a5fa", "#a78bfa", "#fbbf24", "#f472b6", "#34d399"];
+  const nodes = [
+    { label: "AI", angle: -90, anchor: "middle", lx: cx, ly: cy - nodeR - 20 },
+    { label: "DATA", angle: -30, anchor: "start", lx: cx + nodeR * Math.cos(-Math.PI / 6) + 13, ly: cy + nodeR * Math.sin(-Math.PI / 6) + 4 },
+    { label: "CLOUD", angle: 30, anchor: "start", lx: cx + nodeR * Math.cos(Math.PI / 6) + 13, ly: cy + nodeR * Math.sin(Math.PI / 6) + 4 },
+    { label: "REACT", angle: 90, anchor: "middle", lx: cx, ly: cy + nodeR + 25 },
+    { label: "KAFKA", angle: 150, anchor: "end", lx: cx + nodeR * Math.cos((5 * Math.PI) / 6) - 13, ly: cy + nodeR * Math.sin((5 * Math.PI) / 6) + 4 },
+    { label: "GO", angle: 210, anchor: "end", lx: cx + nodeR * Math.cos((7 * Math.PI) / 6) - 13, ly: cy + nodeR * Math.sin((7 * Math.PI) / 6) + 4 },
+  ];
+
+  const orbitNodes = nodes
+    .map((node, i) => {
+      const rad = (node.angle * Math.PI) / 180;
+      const color = nodeColors[i];
+      const nx = cx + Math.cos(rad) * nodeR;
+      const ny = cy + Math.sin(rad) * nodeR;
+      const sx = cx + Math.cos(rad) * (hubR + 7);
+      const sy = cy + Math.sin(rad) * (hubR + 7);
+      const ex = cx + Math.cos(rad) * (nodeR - 9);
+      const ey = cy + Math.sin(rad) * (nodeR - 9);
+      return `
+        <line class="flow" x1="${r2(sx)}" y1="${r2(sy)}" x2="${r2(ex)}" y2="${r2(ey)}" stroke="${color}" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="3 7" stroke-linecap="round"/>
+        <circle cx="${r2(nx)}" cy="${r2(ny)}" r="9" fill="${color}" opacity=".12"/>
+        <circle cx="${r2(nx)}" cy="${r2(ny)}" r="4.2" fill="${color}"/>
+        <text x="${r2(node.lx)}" y="${r2(node.ly)}" text-anchor="${node.anchor}" class="mono" font-size="11.5" font-weight="600" letter-spacing="1.4" fill="#a9c0da">${esc(node.label)}</text>`;
+    })
+    .join("");
+
+  const twinkles = [
+    [742, 58, "#7cf7d4", "2.8s", "0s"],
+    [790, 272, "#60a5fa", "3.6s", ".4s"],
+    [835, 86, "#a78bfa", "3.2s", ".9s"],
+    [1138, 72, "#7cf7d4", "3.9s", ".2s"],
+    [1142, 270, "#f472b6", "2.9s", ".6s"],
+    [706, 176, "#a78bfa", "4.1s", "1.2s"],
+    [1112, 184, "#60a5fa", "3.4s", "1.5s"],
+  ]
+    .map(
+      ([x, y, color, dur, delay]) =>
+        `<circle class="pulse" cx="${x}" cy="${y}" r="1.8" fill="${color}" opacity=".7" style="animation-duration:${dur};animation-delay:${delay}"/>`,
+    )
+    .join("");
+
+  let pillX = 64;
+  const pillMarkup = PERSON.heroPills
+    .map((label, i) => {
+      const width = Math.ceil(label.length * 8.1 + 30);
+      const x = pillX;
+      pillX += width + 10;
+      const accent = i === 0;
+      return `
+        <rect x="${x}" y="266" width="${width}" height="32" rx="16" fill="${accent ? "#0b2422" : "#0e1a2a"}" stroke="${accent ? "#2a6c63" : "#2a4059"}"/>
+        <text x="${x + width / 2}" y="286.5" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" letter-spacing=".9" fill="${accent ? "#9df4df" : "#bed0e5"}">${esc(label)}</text>`;
+    })
+    .join("");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="heroTitle heroDesc">
+  <title id="heroTitle">${esc(PERSON.name)} — ${esc(PERSON.title)}</title>
+  <desc id="heroDesc">${esc(PERSON.heroLine)} ${esc(PERSON.heroTagline)}</desc>
+  <defs>
+    <style>
+      text { font-family: ${FONT_STACK}; }
+      .mono { font-family: ${MONO_STACK}; }
+      .pulse { animation: heroPulse 2.6s ease-in-out infinite; }
+      .flow { animation: heroFlow 1.8s linear infinite; }
+      .spin { animation: heroSpin 52s linear infinite; transform-origin: ${cx}px ${cy}px; transform-box: view-box; }
+      @keyframes heroPulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+      @keyframes heroFlow { to { stroke-dashoffset: -20; } }
+      @keyframes heroSpin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .pulse, .flow, .spin { animation: none !important; } }
+    </style>
+    <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070b12"/>
+      <stop offset=".55" stop-color="#08101c"/>
+      <stop offset="1" stop-color="#0b0e1d"/>
+    </linearGradient>
+    <radialGradient id="heroGlowTeal" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#7cf7d4" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#7cf7d4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="heroGlowViolet" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="heroHub" cx="50%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#163b4a"/>
+      <stop offset=".55" stop-color="#0e2235"/>
+      <stop offset="1" stop-color="#091321"/>
+    </radialGradient>
+    <linearGradient id="heroBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2e5b6d"/>
+      <stop offset=".45" stop-color="#1d2c42"/>
+      <stop offset="1" stop-color="#4c3d7d"/>
+    </linearGradient>
+    <linearGradient id="heroName" x1="0" y1="0" x2="1" y2=".2">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".65" stop-color="#d8fff4"/>
+      <stop offset="1" stop-color="#8ff2d7"/>
+    </linearGradient>
+    <linearGradient id="heroRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7cf7d4"/>
+      <stop offset=".5" stop-color="#60a5fa"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="heroFadeLeft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#070b12" stop-opacity=".95"/>
+      <stop offset=".7" stop-color="#070b12" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#070b12" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="heroDots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1.2" cy="1.2" r="1.05" fill="#3d5c78" opacity=".55"/>
+    </pattern>
+    <clipPath id="heroClip"><rect width="${W}" height="${H}" rx="26"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#heroClip)">
+    <rect width="${W}" height="${H}" fill="url(#heroBg)"/>
+    <rect width="${W}" height="${H}" fill="url(#heroDots)" opacity=".55"/>
+    <rect x="0" y="0" width="750" height="${H}" fill="url(#heroFadeLeft)"/>
+    <circle cx="120" cy="300" r="360" fill="url(#heroGlowTeal)"/>
+    <circle cx="1050" cy="80" r="320" fill="url(#heroGlowViolet)"/>
+
+    <!-- faint technical arcs -->
+    <g fill="none" stroke="#1d334b" stroke-width="1" opacity=".55">
+      <path d="M 720,${H} A 330,330 0 0 1 860,-10"/>
+      <path d="M 770,${H} A 280,280 0 0 1 900,-10"/>
+      <path d="M 630,0 H 1200"/>
+      <path d="M 680,${H} H 1200"/>
+    </g>
+
+    <!-- left: identity -->
+    <circle class="pulse" cx="69" cy="66" r="4.2" fill="#7cf7d4"/>
+    <circle cx="69" cy="66" r="8" fill="#7cf7d4" opacity=".14"/>
+    <text x="83" y="71" class="mono" font-size="12.5" font-weight="600" letter-spacing="1.9" fill="#8ff2d7">GITHUB PROFILE  /  ${esc(PERSON.handle.toUpperCase())}</text>
+
+    <text x="62" y="152" font-size="68" font-weight="800" letter-spacing="-2" fill="url(#heroName)">${esc(PERSON.name)}</text>
+    <rect x="64" y="170" width="58" height="4" rx="2" fill="#7cf7d4"/>
+    <rect x="128" y="170" width="20" height="4" rx="2" fill="#60a5fa" opacity=".75"/>
+
+    <text x="64" y="209">
+      <tspan font-size="26" font-weight="700" fill="#7cf7d4">${esc(PERSON.title)}</tspan>
+      <tspan dx="13" font-size="22" fill="#40566f">/</tspan>
+      <tspan dx="13" font-size="21" font-weight="500" fill="#cbd9ea">AI · Real-time · Full-stack</tspan>
+    </text>
+    <text x="64" y="241" font-size="17.5" fill="#94abc6">${esc(PERSON.heroTagline)}</text>
+    ${pillMarkup}
+
+    <!-- right: engineering constellation -->
+    <circle cx="${cx}" cy="${cy}" r="132" fill="none" stroke="#1c354d" stroke-width="1"/>
+    <circle cx="${cx}" cy="${cy}" r="146" fill="none" stroke="#14283d" stroke-width="1" stroke-dasharray="2 10"/>
+    <circle class="spin" cx="${cx}" cy="${cy}" r="106" fill="none" stroke="url(#heroRing)" stroke-width="1.4" stroke-opacity=".7" stroke-dasharray="3 10" stroke-linecap="round"/>
+
+    ${orbitNodes}
+
+    <circle cx="${cx}" cy="${cy}" r="96" fill="#7cf7d4" opacity=".05"/>
+    <circle cx="${cx}" cy="${cy}" r="${hubR}" fill="url(#heroHub)" stroke="url(#heroRing)" stroke-width="1.6"/>
+    <circle cx="${cx}" cy="${cy}" r="${hubR - 9}" fill="none" stroke="#22435c" stroke-width="1" stroke-dasharray="2 5" opacity=".8"/>
+    <text x="${cx}" y="181" text-anchor="middle" font-size="48" font-weight="800" letter-spacing="-1" fill="url(#heroName)">AC</text>
+    <text x="${cx}" y="203" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" letter-spacing="2.2" fill="#8ff2d7">10+ YRS</text>
+    <circle class="pulse" cx="${cx}" cy="${cy - hubR}" r="3.4" fill="#7cf7d4"/>
+    ${twinkles}
+  </g>
+
+  <rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="26" fill="none" stroke="url(#heroBorder)" stroke-width="1.5"/>
+</svg>
+`;
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard SVG
+// ---------------------------------------------------------------------------
+function renderKpiIcon(type, color) {
+  switch (type) {
+    case "pulse":
+      return `<polyline points="-9,1 -4,1 -1,-6.5 3,8 6,0 9,1" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case "commit":
+      return `<circle cx="0" cy="0" r="3.6" fill="none" stroke="${color}" stroke-width="2"/><line x1="-9" y1="0" x2="-4.5" y2="0" stroke="${color}" stroke-width="2" stroke-linecap="round"/><line x1="4.5" y1="0" x2="9" y2="0" stroke="${color}" stroke-width="2" stroke-linecap="round"/>`;
+    case "repo":
+      return `<rect x="-7" y="-8.5" width="14" height="17" rx="3" fill="none" stroke="${color}" stroke-width="2"/><line x1="-2.5" y1="-8.5" x2="-2.5" y2="8.5" stroke="${color}" stroke-width="2"/>`;
+    case "star":
+      return `<path d="M0,-8.6 L2.5,-3.2 L8.3,-2.5 L4,1.6 L5,7.4 L0,4.5 L-5,7.4 L-4,1.6 L-8.3,-2.5 L-2.5,-3.2 Z" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    case "users":
+      return `<circle cx="-2.4" cy="-3.6" r="3.4" fill="none" stroke="${color}" stroke-width="1.8"/><path d="M-8.6,7.4 C-8.6,3 -5.8,1.3 -2.4,1.3 C1,1.3 3.8,3 3.8,7.4" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/><path d="M4.8,-5.6 a2.8,2.8 0 0 1 0,5.3 M6.4,1.7 C8.2,2.3 9.2,3.9 9.2,6.4" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round"/>`;
+    default:
+      return "";
+  }
+}
+
+function renderDashboard(data) {
+  const W = 1200;
+  const H = 1140;
+  const M = 40;
+  const innerLeft = 68;
+  const innerRight = 1160 - 28;
+  const { stats, languages, totalBytes, totalContributions, monthlyValues, peakDay, currentStreak, longestStreak, activeDays } = data;
+  const langCount = languages.length;
+  const activeLabel = `${activeDays} active day${activeDays === 1 ? "" : "s"}`;
+  const peakLabel = peakDay ? `peak ${fmt(peakDay.contributionCount)} in a day` : "no contributions yet";
+  const streakLabel = `current streak ${currentStreak}d · longest ${longestStreak}d`;
+
+  // --- Background + defs ---------------------------------------------------
+  const defs = `
+  <defs>
+    <style>
+      text { font-family: ${FONT_STACK}; }
+      .mono { font-family: ${MONO_STACK}; }
+      .pulse { animation: dbPulse 2.4s ease-in-out infinite; }
+      .breathe { animation: dbBreathe 5.5s ease-in-out infinite; }
+      .spin-slow { animation: dbSpin 44s linear infinite; transform-origin: 945px 396px; transform-box: view-box; }
+      .scan { animation: dbScan 11s linear infinite; }
+      @keyframes dbPulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+      @keyframes dbBreathe { 0%, 100% { opacity: .86; } 50% { opacity: 1; } }
+      @keyframes dbSpin { to { transform: rotate(360deg); } }
+      @keyframes dbScan { 0% { transform: translateX(-60px); } 100% { transform: translateX(610px); } }
+      @media (prefers-reduced-motion: reduce) { .pulse, .breathe, .spin-slow, .scan { animation: none !important; } }
+    </style>
+    <linearGradient id="dbBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070b12"/>
+      <stop offset=".55" stop-color="#08101b"/>
+      <stop offset="1" stop-color="#0a0d1b"/>
+    </linearGradient>
+    <radialGradient id="dbGlowTeal" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#7cf7d4" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#7cf7d4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dbGlowViolet" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dbBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2e5b6d"/>
+      <stop offset=".5" stop-color="#1b2a3f"/>
+      <stop offset="1" stop-color="#4c3d7d"/>
+    </linearGradient>
+    <linearGradient id="panelFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1726"/>
+      <stop offset="1" stop-color="#0a111d"/>
+    </linearGradient>
+    <linearGradient id="spotFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101d30"/>
+      <stop offset="1" stop-color="#0a1320"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7cf7d4"/>
+      <stop offset=".55" stop-color="#60a5fa"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cf7d4"/>
+      <stop offset="1" stop-color="#1f6784"/>
+    </linearGradient>
+    <linearGradient id="scanGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7cf7d4" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#7cf7d4" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#7cf7d4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="radarFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cf7d4" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#60a5fa" stop-opacity=".1"/>
+    </linearGradient>
+    <linearGradient id="radarStroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7cf7d4"/>
+      <stop offset=".55" stop-color="#60a5fa"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="dividerGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#21354c" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#2a415c"/>
+      <stop offset="1" stop-color="#21354c" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="dbDots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="1.2" cy="1.2" r="1.05" fill="#3b5873" opacity=".5"/>
+    </pattern>
+    <clipPath id="frameClip"><rect width="${W}" height="${H}" rx="26"/></clipPath>
+    <clipPath id="heatClip"><rect x="100" y="340" width="581" height="75" rx="4"/></clipPath>
+  </defs>`;
+
+  // --- Header --------------------------------------------------------------
+  const header = `
+  <g>
+    <rect x="${M}" y="40" width="5" height="23" rx="2.5" fill="url(#accentGrad)"/>
+    <text x="${M + 17}" y="59" class="mono" font-size="19" font-weight="700" letter-spacing="2.4" fill="#eaf3ff">GITHUB DASHBOARD</text>
+    <text x="${M + 260}" y="59" class="mono" font-size="12" font-weight="500" letter-spacing="1.4" fill="#667e9b">/ LIVE TELEMETRY</text>
+    <rect x="932" y="38" width="228" height="32" rx="16" fill="#0b2422" stroke="#1c5d54"/>
+    <circle class="pulse" cx="952" cy="54" r="4" fill="#7cf7d4"/>
+    <circle cx="952" cy="54" r="7.5" fill="#7cf7d4" opacity=".12"/>
+    <text x="964" y="58.5" class="mono" font-size="11.5" font-weight="600" letter-spacing="1" fill="#9df4df">SYNCED · ${esc(stats.syncDate)}</text>
+  </g>`;
+
+  // --- KPI cards -----------------------------------------------------------
+  const kpiDefs = [
+    { label: "CONTRIBUTIONS", value: fmt(stats.contributions), sub: "in the last year", color: "#7cf7d4", icon: "pulse" },
+    { label: "COMMITS", value: fmt(stats.commits), sub: "in the last year", color: "#60a5fa", icon: "commit" },
+    {
+      label: "PUBLIC REPOS",
+      value: fmt(stats.repos),
+      sub: stats.reposThisYear ? `${stats.reposThisYear} started in ${stats.currentYear}` : "building in public",
+      color: "#a78bfa",
+      icon: "repo",
+    },
+    { label: "STARS EARNED", value: fmt(stats.stars), sub: "across public repos", color: "#fbbf24", icon: "star" },
+    { label: "FOLLOWERS", value: fmt(stats.followers), sub: `${fmt(stats.following)} following`, color: "#f472b6", icon: "users" },
+  ];
+  const kpiGap = 16;
+  const kpiW = (W - 2 * M - 4 * kpiGap) / 5;
+  const kpiCards = kpiDefs
+    .map((kpi, i) => {
+      const x = M + i * (kpiW + kpiGap);
+      const valueSize = kpi.value.length > 5 ? 32 : kpi.value.length > 4 ? 36 : 41;
+      const cxIcon = x + kpiW - 34;
+      return `
+      <g>
+        <rect x="${r2(x)}" y="86" width="${r2(kpiW)}" height="124" rx="18" fill="url(#panelFill)" stroke="#1b2c42"/>
+        <rect x="${r2(x + 20)}" y="101" width="24" height="3" rx="1.5" fill="${kpi.color}" opacity=".9"/>
+        <text x="${r2(x + 20)}" y="123" class="mono" font-size="10.8" font-weight="600" letter-spacing="1.35" fill="#8197b1">${esc(kpi.label)}</text>
+        <circle cx="${r2(cxIcon)}" cy="113" r="17" fill="${kpi.color}" fill-opacity=".09" stroke="${kpi.color}" stroke-opacity=".3"/>
+        <g transform="translate(${r2(cxIcon)} 113)">${renderKpiIcon(kpi.icon, kpi.color)}</g>
+        <text x="${r2(x + 20)}" y="171" font-size="${valueSize}" font-weight="800" letter-spacing="-1" fill="${kpi.color}">${esc(kpi.value)}</text>
+        <text x="${r2(x + 20)}" y="195" font-size="12.5" fill="#7288a3">${esc(kpi.sub)}</text>
+      </g>`;
+    })
+    .join("");
+
+  // --- Contribution heatmap -------------------------------------------------
+  const gridX = 100;
+  const gridY = 340;
+  const step = 11;
+  const cell = 9;
+  const cols = data.weeks.length;
+  const gridW = (cols - 1) * step + cell;
+  const gridH = 6 * step + cell;
+  const heatFills = ["#111d2f", "#155e53", "#1fa88a", "#42d9b6", "#a8ffea"];
+  function heatLevel(count) {
+    if (!count) return 0;
+    if (count <= 1) return 1;
+    if (count <= 3) return 2;
+    if (count <= 6) return 3;
+    return 4;
+  }
+
+  const cells = data.weeks
+    .map((week, col) =>
+      week.contributionDays
+        .map((day) => {
+          const level = heatLevel(day.contributionCount);
+          const row = day.weekday;
+          const x = gridX + col * step;
+          const y = gridY + row * step;
+          const fill = heatFills[level];
+          return `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="2.4" fill="${fill}"${level === 0 ? ' stroke="#162338" stroke-width=".6"' : ""}/>`;
+        })
+        .join(""),
+    )
+    .join("");
+
+  const monthLabels = [];
+  let previousMonth = null;
+  data.weeks.forEach((week, col) => {
+    const first = week.contributionDays[0];
+    if (!first) return;
+    const dt = new Date(`${first.date}T00:00:00Z`);
+    const key = `${dt.getUTCFullYear()}-${dt.getUTCMonth()}`;
+    if (key !== previousMonth) {
+      previousMonth = key;
+      const rawX = gridX + col * step;
+      const label = MONTHS[dt.getUTCMonth()];
+      const isLast = rawX + 24 > gridX + gridW;
+      const x = isLast ? gridX + gridW : rawX;
+      monthLabels.push(
+        `<text x="${x}" y="330" text-anchor="${isLast ? "end" : "start"}" class="mono" font-size="10.5" font-weight="500" letter-spacing=".6" fill="#6c829e">${label}</text>`,
+      );
+    }
+  });
+
+  const dayLabels = [
+    { row: 1, label: "Mon" },
+    { row: 3, label: "Wed" },
+    { row: 5, label: "Fri" },
+  ]
+    .map(
+      (d) =>
+        `<text x="${gridX - 9}" y="${gridY + d.row * step + 7.8}" text-anchor="end" class="mono" font-size="10" fill="#627892">${d.label}</text>`,
+    )
+    .join("");
+
+  const heatRight = M + 670 - 28; // right inner edge of the contribution panel (682)
+  const legendSquares = heatFills
+    .map((fill, i) => `<rect x="${594 + i * 11}" y="425" width="8" height="8" rx="2" fill="${fill}"/>`)
+    .join("");
+
+  // Monthly cadence bars
+  const chartX = 68;
+  const chartW = 614;
+  const chartTop = 498;
+  const baselineY = 632;
+  const chartH = baselineY - chartTop;
+  const maxMonthly = Math.max(4, ...monthlyValues.map((m) => m.value));
+  const slotW = chartW / monthlyValues.length;
+  const barW = 24;
+  const gridLines = [0.25, 0.5, 0.75, 1]
+    .map((f) => {
+      const y = r2(baselineY - chartH * f);
+      return `<line x1="${chartX}" y1="${y}" x2="${chartX + chartW}" y2="${y}" stroke="#18283d" stroke-width="1" stroke-dasharray="3 6" opacity="${f === 1 ? ".9" : ".7"}"/>`;
+    })
+    .join("");
+  const bars = monthlyValues
+    .map((month, i) => {
+      const x = chartX + i * slotW + (slotW - barW) / 2;
+      const h = month.value > 0 ? Math.max(8, (month.value / maxMonthly) * chartH) : 3;
+      const y = baselineY - h;
+      const isLast = i === monthlyValues.length - 1;
+      const labelFill = isLast ? "#9df4df" : "#6f85a1";
+      const bar =
+        month.value > 0
+          ? `<rect x="${r2(x)}" y="${r2(y)}" width="${barW}" height="${r2(h)}" rx="5" fill="url(#barGrad)"/>`
+          : `<rect x="${r2(x)}" y="${r2(baselineY - 3)}" width="${barW}" height="3" rx="1.5" fill="#1b2d45"/>`;
+      const valueText =
+        month.value > 0
+          ? `<text x="${r2(x + barW / 2)}" y="${r2(y - 7)}" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#c6f7e8">${fmt(month.value)}</text>`
+          : "";
+      return `${bar}${valueText}<text x="${r2(x + barW / 2)}" y="654" text-anchor="middle" class="mono" font-size="10.5" font-weight="500" letter-spacing=".2" fill="${labelFill}">${month.label}</text>`;
+    })
+    .join("");
+
+  const heatmapPanel = `
+  <g>
+    <rect x="${M}" y="230" width="670" height="460" rx="20" fill="url(#panelFill)" stroke="#1b2c42"/>
+    <text x="${innerLeft}" y="268" class="mono" font-size="14.5" font-weight="700" letter-spacing="1.9" fill="#e9f2ff">CONTRIBUTION SIGNAL</text>
+    <text x="${innerLeft}" y="293" font-size="13.5" fill="#7f95b0">${fmt(totalContributions)} contribution${totalContributions === 1 ? "" : "s"} in the last year · ${esc(activeLabel)} · ${esc(peakLabel)}</text>
+    ${monthLabels.join("")}
+    ${dayLabels}
+    ${cells}
+    <g clip-path="url(#heatClip)"><rect class="scan" x="${gridX}" y="${gridY}" width="46" height="${gridH}" fill="url(#scanGrad)"/></g>
+    <text x="586" y="433.5" text-anchor="end" class="mono" font-size="9.5" letter-spacing=".7" fill="#607691">LESS</text>
+    ${legendSquares}
+    <text x="${heatRight}" y="433.5" text-anchor="end" class="mono" font-size="9.5" letter-spacing=".7" fill="#607691">MORE</text>
+    <line x1="${innerLeft}" y1="455" x2="${heatRight}" y2="455" stroke="#17273b" stroke-width="1"/>
+    <text x="${innerLeft}" y="481" class="mono" font-size="11.2" font-weight="600" letter-spacing="1.5" fill="#8398b3">MONTHLY CADENCE</text>
+    <text x="${heatRight}" y="481" text-anchor="end" class="mono" font-size="10.5" font-weight="500" letter-spacing="1.1" fill="#607691">${esc(streakLabel.toUpperCase())}</text>
+    ${gridLines}
+    <line x1="${chartX}" y1="${baselineY}" x2="${chartX + chartW}" y2="${baselineY}" stroke="#24374f" stroke-width="1.2"/>
+    ${bars}
+  </g>`;
+
+  // --- Language donut -------------------------------------------------------
+  const donutCx = 945;
+  const donutCy = 396;
+  const donutR = 72;
+  const donutStroke = 22;
+  const C = 2 * Math.PI * donutR;
+  let cumulative = 0;
+  const donutSegments =
+    langCount === 0
+      ? ""
+      : languages
+          .map((lang, i) => {
+            const len = lang.fraction * C;
+            const gap = langCount > 1 ? 4 : 0;
+            const draw = Math.max(len - gap, 0.2);
+            const offset = cumulative;
+            cumulative += len;
+            return `<circle cx="${donutCx}" cy="${donutCy}" r="${donutR}" fill="none" stroke="${lang.color}" stroke-width="${donutStroke}" stroke-dasharray="${r2(draw)} ${r2(C - draw)}" stroke-dashoffset="${r2(-offset)}"/>`;
+          })
+          .join("\n      ");
+
+  const legendTop = 521;
+  const rowH = Math.min(42, (662 - legendTop) / Math.max(langCount, 1));
+  const legend =
+    langCount === 0
+      ? `<text x="945" y="550" text-anchor="middle" font-size="14" fill="#7f95b0">No public language data yet</text>`
+      : languages
+          .map((lang, i) => {
+            const baseline = legendTop + i * rowH;
+            const barW = 352 * lang.fraction;
+            return `
+        <circle cx="765" cy="${r2(baseline - 5)}" r="8" fill="${lang.color}" opacity=".14"/>
+        <circle cx="765" cy="${r2(baseline - 5)}" r="4.8" fill="${lang.color}"/>
+        <text x="780" y="${r2(baseline)}" font-size="15" font-weight="600" fill="#e2ecf9">${esc(lang.name)}</text>
+        <text x="${innerRight}" y="${r2(baseline)}" text-anchor="end" font-size="14" font-weight="700" fill="#eaf3ff">${formatPercent(lang.fraction)}</text>
+        <rect x="780" y="${r2(baseline + 9)}" width="352" height="4" rx="2" fill="#152438"/>
+        <rect x="780" y="${r2(baseline + 9)}" width="${r2(Math.max(2, barW))}" height="4" rx="2" fill="${lang.color}"/>`;
+          })
+          .join("");
+
+  const languagePanel = `
+  <g>
+    <rect x="730" y="230" width="430" height="460" rx="20" fill="url(#panelFill)" stroke="#1b2c42"/>
+    <text x="758" y="268" class="mono" font-size="14.5" font-weight="700" letter-spacing="1.9" fill="#e9f2ff">LANGUAGE DNA</text>
+    <text x="758" y="293" font-size="13.5" fill="#7f95b0">${formatBytes(totalBytes)} across public repositories</text>
+
+    <circle class="spin-slow" cx="${donutCx}" cy="${donutCy}" r="${donutR + 17}" fill="none" stroke="#36506d" stroke-width="1.2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".8"/>
+    <circle cx="${donutCx}" cy="${donutCy}" r="${donutR}" fill="none" stroke="#132035" stroke-width="${donutStroke}"/>
+    <g transform="rotate(-90 ${donutCx} ${donutCy})">
+      ${donutSegments}
+    </g>
+    <circle cx="${donutCx}" cy="${donutCy}" r="${donutR - 15}" fill="none" stroke="#1b2f47" stroke-width="1" opacity=".7"/>
+    <text x="${donutCx}" y="${donutCy - 3}" text-anchor="middle" font-size="27" font-weight="800" letter-spacing="-.6" fill="#f4f8ff">${formatBytes(totalBytes)}</text>
+    <text x="${donutCx}" y="${donutCy + 17}" text-anchor="middle" class="mono" font-size="10.2" font-weight="600" letter-spacing="1.3" fill="#7f95b0">${langCount} LANGUAGE${langCount === 1 ? "" : "S"}</text>
+    ${legend}
+  </g>`;
+
+  // --- Engineering breadth radar -------------------------------------------
+  const rcx = 335;
+  const rcy = 916;
+  const R = 84;
+  const radarAngles = [-90, -30, 30, 90, 150, 210].map((a) => (a * Math.PI) / 180);
+  const rPoint = (i, radius) => [r2(rcx + Math.cos(radarAngles[i]) * radius), r2(rcy + Math.sin(radarAngles[i]) * radius)];
+  const polygonPoints = (values) =>
+    values
+      .map((v, i) => {
+        const [x, y] = rPoint(i, v);
+        return `${x},${y}`;
+      })
+      .join(" ");
+  const levels = [0.25, 0.5, 0.75, 1]
+    .map(
+      (level) =>
+        `<polygon points="${polygonPoints(radarAngles.map(() => R * level))}" fill="none" stroke="${level === 1 ? "#2d4560" : "#1a2c41"}" stroke-width="${level === 1 ? 1.4 : 1}"/>`,
+    )
+    .join("");
+  const spokes = radarAngles
+    .map((_, i) => {
+      const [x, y] = rPoint(i, R);
+      return `<line x1="${rcx}" y1="${rcy}" x2="${x}" y2="${y}" stroke="#1b2d43" stroke-width="1"/>`;
+    })
+    .join("");
+  const radarValues = PERSON.skillGroups.map((g) => Math.min(1, g.count / 10));
+  const dataPoints = radarValues.map((v, i) => rPoint(i, R * v));
+  const dataPolygon = dataPoints.map(([x, y]) => `${x},${y}`).join(" ");
+  const dataDots = dataPoints
+    .map(([x, y], i) => {
+      const color = ["#7cf7d4", "#60a5fa", "#a78bfa", "#fbbf24", "#f472b6", "#34d399"][i % 6];
+      return `<circle cx="${x}" cy="${y}" r="7" fill="${color}" opacity=".14"/><circle cx="${x}" cy="${y}" r="3.2" fill="${color}" stroke="#071019" stroke-width="1.2"/>`;
+    })
+    .join("");
+  const labelRadius = 113;
+  const radarLabels = PERSON.skillGroups
+    .map((group, i) => {
+      const angle = radarAngles[i];
+      const px = rcx + Math.cos(angle) * labelRadius;
+      const py = rcy + Math.sin(angle) * labelRadius;
+      const cos = Math.cos(angle);
+      let anchor = "middle";
+      let dx = 0;
+      let dy = 4;
+      if (Math.abs(cos) > 0.2) {
+        anchor = cos > 0 ? "start" : "end";
+        dx = cos > 0 ? 5 : -5;
+        dy = 4;
+      }
+      if (Math.sin(angle) < -0.9) dy = 0;
+      if (Math.sin(angle) > 0.9) dy = 7;
+      return `<text x="${r2(px + dx)}" y="${r2(py + dy)}" text-anchor="${anchor}" class="mono" font-size="11.2" font-weight="600" letter-spacing=".7" fill="#9fb6cf">${esc(group.label)}<tspan dx="7" font-weight="700" fill="#7cf7d4">${group.count}</tspan></text>`;
+    })
+    .join("");
+
+  const radarPanel = `
+  <g>
+    <rect x="${M}" y="710" width="590" height="340" rx="20" fill="url(#panelFill)" stroke="#1b2c42"/>
+    <text x="${innerLeft}" y="748" class="mono" font-size="14.5" font-weight="700" letter-spacing="1.9" fill="#e9f2ff">ENGINEERING BREADTH</text>
+    <text x="${innerLeft}" y="773" font-size="13.5" fill="#7f95b0">${data.totalSkills} technologies across ${PERSON.skillGroups.length} domains · 10+ years</text>
+    ${levels}
+    ${spokes}
+    <polygon class="breathe" points="${dataPolygon}" fill="url(#radarFill)" stroke="url(#radarStroke)" stroke-width="2.4" stroke-linejoin="round"/>
+    ${dataDots}
+    <circle cx="${rcx}" cy="${rcy}" r="2.2" fill="#b5fff0"/>
+    ${radarLabels}
+  </g>`;
+
+  // --- Project spotlight ----------------------------------------------------
+  let spotlightInner = "";
+  if (data.spotlight) {
+    const repo = data.spotlight;
+    const descLines = wrapWords(repo.blurb, 55, 2);
+    const langBarW = 410;
+    let segX = 700;
+    const langSegments = repo.languages
+      .map((lang, i) => {
+        const isLast = i === repo.languages.length - 1;
+        const full = lang.fraction * langBarW;
+        const w = Math.max(3, full - (isLast ? 0 : 3));
+        const markup = `<rect x="${r2(segX)}" y="929" width="${r2(w)}" height="8" rx="4" fill="${lang.color}"/>`;
+        segX += full;
+        return markup;
+      })
+      .join("");
+    const primary = repo.languages[0];
+    const desc = descLines
+      .map((line, i) => `<text x="700" y="${888 + i * 20}" font-size="14.5" fill="#aec2d9">${esc(line)}</text>`)
+      .join("");
+    const lastPush = formatDateUTC(repo.pushedAt);
+    spotlightInner = `
+    <rect x="678" y="790" width="454" height="232" rx="16" fill="url(#spotFill)" stroke="#20364e"/>
+    <rect x="700" y="812" width="44" height="44" rx="12" fill="url(#accentGrad)"/>
+    <text x="722" y="841" text-anchor="middle" class="mono" font-size="18" font-weight="800" fill="#061019">&lt;/&gt;</text>
+    <text x="758" y="835" font-size="24" font-weight="750" letter-spacing="-.3" fill="#f2f7ff">${esc(repo.name)}</text>
+    <text x="758" y="855" class="mono" font-size="11.2" font-weight="500" letter-spacing=".3" fill="#7f95b0">${esc(LOGIN)} / ${esc(repo.name)}</text>
+    <rect x="1062" y="812" width="70" height="24" rx="12" fill="#0b2422" stroke="#1c5d54"/>
+    <text x="1097" y="828" text-anchor="middle" class="mono" font-size="9.8" font-weight="700" letter-spacing="1.2" fill="#8ff2d7">PUBLIC</text>
+    ${desc}
+    <rect x="700" y="929" width="${langBarW}" height="8" rx="4" fill="#132033"/>
+    ${langSegments}
+    ${
+      primary
+        ? `<circle cx="706" cy="966" r="4.5" fill="${primary.color}"/><text x="718" y="971" font-size="13.5" font-weight="600" fill="#dbe8f7">${esc(primary.name)}</text><text x="${r2(718 + primary.name.length * 8 + 8)}" y="971" class="mono" font-size="11.5" fill="#7389a4">${formatPercent(primary.fraction)}</text>`
+        : ""
+    }
+    <text x="${innerRight}" y="971" text-anchor="end" class="mono" font-size="11.2" font-weight="500" letter-spacing=".6" fill="#7f95b0"><tspan fill="#fbbf24" font-size="13">★</tspan><tspan dx="4" fill="#e2edf9" font-weight="700">${fmt(repo.stargazerCount)}</tspan><tspan dx="16" fill="#6d839e">FORKS</tspan><tspan dx="5" fill="#e2edf9" font-weight="700">${fmt(repo.forkCount)}</tspan></text>
+    <line x1="700" y1="990" x2="1110" y2="990" stroke="#192b40" stroke-width="1"/>
+    <text x="700" y="1009" class="mono" font-size="10.3" font-weight="500" letter-spacing=".9" fill="#637994">LAST PUSH · ${esc(lastPush.toUpperCase())}</text>`;
+  } else {
+    spotlightInner = `
+    <rect x="678" y="790" width="454" height="232" rx="16" fill="url(#spotFill)" stroke="#20364e"/>
+    <text x="905" y="905" text-anchor="middle" font-size="16" fill="#7f95b0">No public repositories yet</text>`;
+  }
+
+  const spotlightPanel = `
+  <g>
+    <rect x="650" y="710" width="510" height="340" rx="20" fill="url(#panelFill)" stroke="#1b2c42"/>
+    <text x="678" y="748" class="mono" font-size="14.5" font-weight="700" letter-spacing="1.9" fill="#e9f2ff">PROJECT SPOTLIGHT</text>
+    <text x="678" y="773" font-size="13.5" fill="#7f95b0">Most recently pushed public repository</text>
+    ${spotlightInner}
+  </g>`;
+
+  // --- Footer ---------------------------------------------------------------
+  const footer = `
+  <g>
+    <line x1="40" y1="1076" x2="1160" y2="1076" stroke="url(#dividerGrad)" stroke-width="1"/>
+    <text x="${M}" y="1106" class="mono" font-size="10.8" font-weight="500" letter-spacing="1.2" fill="#637a95">${esc(PERSON.name.toUpperCase())}  /  ${esc(PERSON.title.toUpperCase())}  /  ${esc(PERSON.handle.toUpperCase())}</text>
+    <text x="1160" y="1106" text-anchor="end" class="mono" font-size="10.8" font-weight="500" letter-spacing="1.2" fill="#637a95">AUTO-REFRESHED DAILY VIA GITHUB ACTIONS</text>
+  </g>`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="dashTitle dashDesc">
+  <title id="dashTitle">${esc(PERSON.name)} — Live GitHub Dashboard</title>
+  <desc id="dashDesc">Contributions: ${fmt(stats.contributions)}; public repositories: ${fmt(stats.repos)}; stars: ${fmt(stats.stars)}; followers: ${fmt(stats.followers)}. Top languages: ${esc(languages.map((l) => `${l.name} ${formatPercent(l.fraction)}`).join(", ") || "none yet")}. Spotlight repository: ${esc(data.spotlight?.name || "none")}.</desc>
+  ${defs}
+  <g clip-path="url(#frameClip)">
+    <rect width="${W}" height="${H}" fill="url(#dbBg)"/>
+    <rect width="${W}" height="${H}" fill="url(#dbDots)" opacity=".38"/>
+    <circle cx="80" cy="0" r="420" fill="url(#dbGlowTeal)"/>
+    <circle cx="1160" cy="130" r="380" fill="url(#dbGlowViolet)"/>
+    <circle cx="1100" cy="1140" r="300" fill="url(#dbGlowTeal)" opacity=".6"/>
+    ${header}
+    ${kpiCards}
+    ${heatmapPanel}
+    ${languagePanel}
+    ${radarPanel}
+    ${spotlightPanel}
+    ${footer}
+  </g>
+  <rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="26" fill="none" stroke="url(#dbBorder)" stroke-width="1.5"/>
+</svg>
+`;
+}
+
+// ---------------------------------------------------------------------------
+// Main
+// ---------------------------------------------------------------------------
+const data = await fetchDashboardData();
+const assetsDir = resolve(ROOT, "assets");
+await mkdir(assetsDir, { recursive: true });
+await writeFile(resolve(assetsDir, "hero.svg"), renderHero(data), "utf8");
+await writeFile(resolve(assetsDir, "dashboard.svg"), renderDashboard(data), "utf8");
+
+console.log(
+  `Dashboard updated for @${LOGIN}: ${data.stats.contributions} contributions, ${data.stats.repos} repos, ${data.stats.stars} stars, ${data.stats.followers} followers, ${data.languages.length} languages.`,
+);
