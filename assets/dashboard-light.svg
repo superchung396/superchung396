@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1140" viewBox="0 0 1200 1140" role="img" aria-labelledby="dashTitle dashDesc">
   <title id="dashTitle">Aaron Chung — Live GitHub Dashboard</title>
-  <desc id="dashDesc">Contributions: 1,342 including 708 private contributions; public commits: 630; public repositories: 3; stars: 0; followers: 0. Top public languages: TypeScript 36%, Python 23%, Java 16%, JavaScript 9.8%, Go 7.0%, Other 8.5%. Spotlight repository: superchung396.</desc>
+  <desc id="dashDesc">Contributions: 1,342 including 708 private contributions; public commits: 630; public repositories: 3; stars: 0; followers: 0. Top public languages: TypeScript 36%, Python 23%, Java 16%, JavaScript 9.8%, Go 7.0%, Other 8.5%. Spotlight repository: tradecore-paper-trading.</desc>
   
   <defs>
     <style>
@@ -87,10 +87,10 @@
     <rect x="40" y="40" width="5" height="23" rx="2.5" fill="url(#accentGrad)"/>
     <text x="57" y="59" class="mono" font-size="19" font-weight="700" letter-spacing="2.4" fill="#1f2328">GITHUB DASHBOARD</text>
     <text x="300" y="59" class="mono" font-size="12" font-weight="500" letter-spacing="1.4" fill="#6e7781">/ LIVE TELEMETRY</text>
-    <rect x="888" y="38" width="272" height="32" rx="16" fill="#dafbe1" stroke="#4ac26b"/>
-    <circle class="pulse" cx="908" cy="54" r="4" fill="#116329"/>
-    <circle cx="908" cy="54" r="7.5" fill="#116329" opacity=".14"/>
-    <text x="920" y="58.5" class="mono" font-size="11.2" font-weight="600" letter-spacing=".9" fill="#116329">SYNCED · 2026-12-23 17:04 UTC</text>
+    <rect x="932" y="38" width="228" height="32" rx="16" fill="#dafbe1" stroke="#4ac26b"/>
+    <circle class="pulse" cx="952" cy="54" r="4" fill="#116329"/>
+    <circle cx="952" cy="54" r="7.5" fill="#116329" opacity=".14"/>
+    <text x="964" y="58.5" class="mono" font-size="11.5" font-weight="600" letter-spacing="1" fill="#116329">SYNCED · 2026-12-23</text>
   </g>
     
       <g>
@@ -230,19 +230,19 @@
   <g>
     <rect x="650" y="710" width="510" height="340" rx="20" fill="url(#panelFill)" stroke="#d0d7de"/>
     <text x="678" y="748" class="mono" font-size="14.5" font-weight="700" letter-spacing="1.9" fill="#1f2328">PROJECT SPOTLIGHT</text>
-    <text x="678" y="773" font-size="13.5" fill="#57606a">Most recently pushed public repository</text>
+    <text x="678" y="773" font-size="13.5" fill="#57606a">Most recently active public project repository</text>
     
     <rect x="678" y="790" width="454" height="232" rx="16" fill="url(#spotFill)" stroke="#d0d7de"/>
     <rect x="700" y="812" width="44" height="44" rx="12" fill="url(#accentGrad)"/>
     <text x="722" y="841" text-anchor="middle" class="mono" font-size="18" font-weight="800" fill="#ffffff">&lt;/&gt;</text>
-    <text x="758" y="835" font-size="24" font-weight="750" letter-spacing="-.3" fill="#1f2328">superchung396</text>
-    <text x="758" y="855" class="mono" font-size="11.2" font-weight="500" letter-spacing=".3" fill="#6e7781">superchung396 / superchung396</text>
+    <text x="758" y="835" font-size="17" font-weight="750" letter-spacing="-.3" fill="#1f2328">tradecore-paper-trading</text>
+    <text x="758" y="855" class="mono" font-size="11.2" font-weight="500" letter-spacing=".3" fill="#6e7781">superchung396 / tradecore-paper-trading</text>
     <rect x="1062" y="812" width="70" height="24" rx="12" fill="#dafbe1" stroke="#4ac26b"/>
     <text x="1097" y="828" text-anchor="middle" class="mono" font-size="9.8" font-weight="700" letter-spacing="1.2" fill="#116329">PUBLIC</text>
-    <text x="700" y="888" font-size="14.5" fill="#424a53">Public repository on GitHub.</text>
+    <text x="700" y="888" font-size="14.5" fill="#424a53">Paper-trading platform: Java, Spring Boot, Go, FastAPI,</text><text x="700" y="908" font-size="14.5" fill="#424a53">React, TypeScript, Kafka, PostgreSQL, Redis.</text>
     <rect x="700" y="929" width="410" height="8" rx="4" fill="#eaeef2"/>
-    <rect x="700" y="929" width="410" height="8" rx="4" fill="#9a6700"/>
-    <circle cx="706" cy="966" r="4.5" fill="#9a6700"/><text x="718" y="971" font-size="13.5" font-weight="600" fill="#1f2328">JavaScript</text><text x="806" y="971" class="mono" font-size="11.5" fill="#6e7781">100%</text>
+    <rect x="700" y="929" width="121.16" height="8" rx="4" fill="#1b7c83"/><rect x="824.16" y="929" width="116.97" height="8" rx="4" fill="#0969da"/><rect x="944.13" y="929" width="79.47" height="8" rx="4" fill="#bc4c00"/><rect x="1026.6" y="929" width="33.9" height="8" rx="4" fill="#0550ae"/><rect x="1063.51" y="929" width="25.12" height="8" rx="4" fill="#8250df"/>
+    <circle cx="706" cy="966" r="4.5" fill="#1b7c83"/><text x="718" y="971" font-size="13.5" font-weight="600" fill="#1f2328">Python</text><text x="774" y="971" class="mono" font-size="11.5" fill="#6e7781">30%</text>
     <text x="1132" y="971" text-anchor="end" class="mono" font-size="11.2" font-weight="500" letter-spacing=".6" fill="#6e7781"><tspan fill="#9a6700" font-size="13">★</tspan><tspan dx="4" fill="#1f2328" font-weight="700">0</tspan><tspan dx="16" fill="#6e7781">FORKS</tspan><tspan dx="5" fill="#1f2328" font-weight="700">0</tspan></text>
     <line x1="700" y1="990" x2="1110" y2="990" stroke="#eaeef2" stroke-width="1"/>
     <text x="700" y="1009" class="mono" font-size="10.3" font-weight="500" letter-spacing=".9" fill="#6e7781">LAST PUSH · DEC 23, 2026</text>

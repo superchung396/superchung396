@@ -485,8 +485,9 @@ async function fetchDashboardData() {
   const now = new Date();
   const currentYear = now.getUTCFullYear();
   const reposThisYear = repos.filter((r) => new Date(r.createdAt).getUTCFullYear() === currentYear).length;
-  // Repositories are ordered by PUSHED_AT DESC, so the newest public project gets the spotlight.
-  const spotlight = repos[0] || null;
+  // Repositories are ordered by PUSHED_AT DESC. Exclude the self-titled profile repo so the newest project gets the spotlight.
+  const projectRepos = repos.filter((r) => r.name.toLowerCase() !== LOGIN.toLowerCase());
+  const spotlight = projectRepos[0] || repos[0] || null;
 
   let spotlightLanguages = [];
   if (spotlight) {
@@ -499,7 +500,6 @@ async function fetchDashboardData() {
   }
 
   const syncDate = now.toISOString().slice(0, 10);
-  const syncTime = `${now.toISOString().slice(11, 16)} UTC`;
 
   return {
     user,
@@ -527,7 +527,6 @@ async function fetchDashboardData() {
       reposThisYear,
       currentYear,
       syncDate,
-      syncTime,
     },
     spotlight: spotlight
       ? {
@@ -832,10 +831,10 @@ function renderDashboard(data, T) {
     <rect x="${M}" y="40" width="5" height="23" rx="2.5" fill="url(#accentGrad)"/>
     <text x="${M + 17}" y="59" class="mono" font-size="19" font-weight="700" letter-spacing="2.4" fill="${T.textStrong}">GITHUB DASHBOARD</text>
     <text x="${M + 260}" y="59" class="mono" font-size="12" font-weight="500" letter-spacing="1.4" fill="${T.textMuted}">/ LIVE TELEMETRY</text>
-    <rect x="888" y="38" width="272" height="32" rx="16" fill="${T.pillGoodFill}" stroke="${T.pillGoodStroke}"/>
-    <circle class="pulse" cx="908" cy="54" r="4" fill="${T.greenBright}"/>
-    <circle cx="908" cy="54" r="7.5" fill="${T.greenBright}" opacity=".14"/>
-    <text x="920" y="58.5" class="mono" font-size="11.2" font-weight="600" letter-spacing=".9" fill="${T.pillGoodText}">SYNCED · ${esc(stats.syncDate)} ${esc(stats.syncTime)}</text>
+    <rect x="932" y="38" width="228" height="32" rx="16" fill="${T.pillGoodFill}" stroke="${T.pillGoodStroke}"/>
+    <circle class="pulse" cx="952" cy="54" r="4" fill="${T.greenBright}"/>
+    <circle cx="952" cy="54" r="7.5" fill="${T.greenBright}" opacity=".14"/>
+    <text x="964" y="58.5" class="mono" font-size="11.5" font-weight="600" letter-spacing="1" fill="${T.pillGoodText}">SYNCED · ${esc(stats.syncDate)}</text>
   </g>`;
 
   // --- KPI cards -----------------------------------------------------------
@@ -1185,7 +1184,7 @@ function renderDashboard(data, T) {
   <g>
     <rect x="650" y="710" width="510" height="340" rx="20" fill="url(#panelFill)" stroke="${T.panelStroke}"/>
     <text x="678" y="748" class="mono" font-size="14.5" font-weight="700" letter-spacing="1.9" fill="${T.textStrong}">PROJECT SPOTLIGHT</text>
-    <text x="678" y="773" font-size="13.5" fill="${T.textSecondary}">Most recently pushed public repository</text>
+    <text x="678" y="773" font-size="13.5" fill="${T.textSecondary}">Most recently active public project repository</text>
     ${spotlightInner}
   </g>`;
 
