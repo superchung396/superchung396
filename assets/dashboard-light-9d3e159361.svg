@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1140" viewBox="0 0 1200 1140" role="img" aria-labelledby="dashTitle dashDesc">
   <title id="dashTitle">Aaron Chung — Live GitHub Dashboard</title>
-  <desc id="dashDesc">Contributions: 1,345 including 708 private contributions; public commits: 633; public repositories: 3; stars: 0; followers: 0. Top public languages: TypeScript 36%, Python 23%, Java 16%, JavaScript 9.8%, Go 7.0%, Other 8.5%. Spotlight repository: tradecore-paper-trading.</desc>
+  <desc id="dashDesc">Contributions: 1,345 including 708 private contributions; public commits: 633; public repositories: 3; stars: 0; followers: 0. Top public languages: TypeScript 36%, Python 23%, Java 15%, JavaScript 10%, Go 6.9%, Other 8.5%. Spotlight repository: tradecore-paper-trading.</desc>
   
   <defs>
     <style>
@@ -161,20 +161,20 @@
   <g>
     <rect x="730" y="230" width="430" height="460" rx="20" fill="url(#panelFill)" stroke="#d0d7de"/>
     <text x="758" y="268" class="mono" font-size="14.5" font-weight="700" letter-spacing="1.9" fill="#1f2328">LANGUAGE DNA</text>
-    <text x="758" y="293" font-size="13.5" fill="#57606a">610 KB across public repositories</text>
+    <text x="758" y="293" font-size="13.5" fill="#57606a">612 KB across public repositories</text>
 
     <circle class="spin-slow" cx="945" cy="396" r="89" fill="none" stroke="#d0d7de" stroke-width="1.2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".85"/>
     <circle cx="945" cy="396" r="72" fill="none" stroke="#eaeef2" stroke-width="22"/>
     <g transform="rotate(-90 945 396)">
-      <circle cx="945" cy="396" r="72" fill="none" stroke="#0969da" stroke-width="22" stroke-dasharray="157.7 294.69" stroke-dashoffset="0"/>
-      <circle cx="945" cy="396" r="72" fill="none" stroke="#1b7c83" stroke-width="22" stroke-dasharray="101.91 350.48" stroke-dashoffset="-161.7"/>
-      <circle cx="945" cy="396" r="72" fill="none" stroke="#bc4c00" stroke-width="22" stroke-dasharray="66.35 386.04" stroke-dashoffset="-267.61"/>
-      <circle cx="945" cy="396" r="72" fill="none" stroke="#9a6700" stroke-width="22" stroke-dasharray="40.43 411.96" stroke-dashoffset="-337.95"/>
-      <circle cx="945" cy="396" r="72" fill="none" stroke="#0550ae" stroke-width="22" stroke-dasharray="27.48 424.91" stroke-dashoffset="-382.38"/>
-      <circle cx="945" cy="396" r="72" fill="none" stroke="#6e7781" stroke-width="22" stroke-dasharray="34.53 417.86" stroke-dashoffset="-413.86"/>
+      <circle cx="945" cy="396" r="72" fill="none" stroke="#0969da" stroke-width="22" stroke-dasharray="157.11 295.28" stroke-dashoffset="0"/>
+      <circle cx="945" cy="396" r="72" fill="none" stroke="#1b7c83" stroke-width="22" stroke-dasharray="101.52 350.87" stroke-dashoffset="-161.11"/>
+      <circle cx="945" cy="396" r="72" fill="none" stroke="#bc4c00" stroke-width="22" stroke-dasharray="66.09 386.3" stroke-dashoffset="-266.62"/>
+      <circle cx="945" cy="396" r="72" fill="none" stroke="#9a6700" stroke-width="22" stroke-dasharray="41.93 410.46" stroke-dashoffset="-336.71"/>
+      <circle cx="945" cy="396" r="72" fill="none" stroke="#0550ae" stroke-width="22" stroke-dasharray="27.36 425.03" stroke-dashoffset="-382.64"/>
+      <circle cx="945" cy="396" r="72" fill="none" stroke="#6e7781" stroke-width="22" stroke-dasharray="34.39 418" stroke-dashoffset="-414"/>
     </g>
     <circle cx="945" cy="396" r="57" fill="none" stroke="#eaeef2" stroke-width="1" opacity=".8"/>
-    <text x="945" y="393" text-anchor="middle" font-size="27" font-weight="800" letter-spacing="-.6" fill="#1f2328">610 KB</text>
+    <text x="945" y="393" text-anchor="middle" font-size="27" font-weight="800" letter-spacing="-.6" fill="#1f2328">612 KB</text>
     <text x="945" y="413" text-anchor="middle" class="mono" font-size="10.2" font-weight="600" letter-spacing="1.3" fill="#57606a">6 LANGUAGES</text>
     
         <circle cx="765" cy="516" r="8" fill="#0969da" opacity=".15"/>
@@ -182,37 +182,37 @@
         <text x="780" y="521" font-size="15" font-weight="600" fill="#1f2328">TypeScript</text>
         <text x="1132" y="521" text-anchor="end" font-size="14" font-weight="700" fill="#1f2328">36%</text>
         <rect x="780" y="530" width="352" height="4" rx="2" fill="#eaeef2"/>
-        <rect x="780" y="530" width="125.82" height="4" rx="2" fill="#0969da"/>
+        <rect x="780" y="530" width="125.36" height="4" rx="2" fill="#0969da"/>
         <circle cx="765" cy="539.5" r="8" fill="#1b7c83" opacity=".15"/>
         <circle cx="765" cy="539.5" r="4.8" fill="#1b7c83"/>
         <text x="780" y="544.5" font-size="15" font-weight="600" fill="#1f2328">Python</text>
         <text x="1132" y="544.5" text-anchor="end" font-size="14" font-weight="700" fill="#1f2328">23%</text>
         <rect x="780" y="553.5" width="352" height="4" rx="2" fill="#eaeef2"/>
-        <rect x="780" y="553.5" width="82.4" height="4" rx="2" fill="#1b7c83"/>
+        <rect x="780" y="553.5" width="82.1" height="4" rx="2" fill="#1b7c83"/>
         <circle cx="765" cy="563" r="8" fill="#bc4c00" opacity=".15"/>
         <circle cx="765" cy="563" r="4.8" fill="#bc4c00"/>
         <text x="780" y="568" font-size="15" font-weight="600" fill="#1f2328">Java</text>
-        <text x="1132" y="568" text-anchor="end" font-size="14" font-weight="700" fill="#1f2328">16%</text>
+        <text x="1132" y="568" text-anchor="end" font-size="14" font-weight="700" fill="#1f2328">15%</text>
         <rect x="780" y="577" width="352" height="4" rx="2" fill="#eaeef2"/>
-        <rect x="780" y="577" width="54.74" height="4" rx="2" fill="#bc4c00"/>
+        <rect x="780" y="577" width="54.53" height="4" rx="2" fill="#bc4c00"/>
         <circle cx="765" cy="586.5" r="8" fill="#9a6700" opacity=".15"/>
         <circle cx="765" cy="586.5" r="4.8" fill="#9a6700"/>
         <text x="780" y="591.5" font-size="15" font-weight="600" fill="#1f2328">JavaScript</text>
-        <text x="1132" y="591.5" text-anchor="end" font-size="14" font-weight="700" fill="#1f2328">9.8%</text>
+        <text x="1132" y="591.5" text-anchor="end" font-size="14" font-weight="700" fill="#1f2328">10%</text>
         <rect x="780" y="600.5" width="352" height="4" rx="2" fill="#eaeef2"/>
-        <rect x="780" y="600.5" width="34.57" height="4" rx="2" fill="#9a6700"/>
+        <rect x="780" y="600.5" width="35.74" height="4" rx="2" fill="#9a6700"/>
         <circle cx="765" cy="610" r="8" fill="#0550ae" opacity=".15"/>
         <circle cx="765" cy="610" r="4.8" fill="#0550ae"/>
         <text x="780" y="615" font-size="15" font-weight="600" fill="#1f2328">Go</text>
-        <text x="1132" y="615" text-anchor="end" font-size="14" font-weight="700" fill="#1f2328">7.0%</text>
+        <text x="1132" y="615" text-anchor="end" font-size="14" font-weight="700" fill="#1f2328">6.9%</text>
         <rect x="780" y="624" width="352" height="4" rx="2" fill="#eaeef2"/>
-        <rect x="780" y="624" width="24.49" height="4" rx="2" fill="#0550ae"/>
+        <rect x="780" y="624" width="24.4" height="4" rx="2" fill="#0550ae"/>
         <circle cx="765" cy="633.5" r="8" fill="#6e7781" opacity=".15"/>
         <circle cx="765" cy="633.5" r="4.8" fill="#6e7781"/>
         <text x="780" y="638.5" font-size="15" font-weight="600" fill="#1f2328">Other</text>
         <text x="1132" y="638.5" text-anchor="end" font-size="14" font-weight="700" fill="#1f2328">8.5%</text>
         <rect x="780" y="647.5" width="352" height="4" rx="2" fill="#eaeef2"/>
-        <rect x="780" y="647.5" width="29.98" height="4" rx="2" fill="#6e7781"/>
+        <rect x="780" y="647.5" width="29.87" height="4" rx="2" fill="#6e7781"/>
   </g>
     
   <g>
