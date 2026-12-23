@@ -2,8 +2,11 @@ name: Refresh profile dashboard
 
 on:
   schedule:
-    - cron: "23 6 * * *"
+    # Near-real-time refresh: every 15 minutes. GitHub may delay scheduled jobs during peak load.
+    - cron: "*/15 * * * *"
   workflow_dispatch:
+  repository_dispatch:
+    types: [profile-activity]
   push:
     branches: [main]
     paths:
@@ -21,6 +24,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out profile repository
         uses: actions/checkout@v7

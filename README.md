@@ -39,4 +39,4 @@ I'm a **Staff Software Engineer** with **10+ years** of experience building and 
 
 </div>
 
-<!-- This dashboard auto-switches between GitHub-matched light and dark themes and refreshes daily via GitHub Actions. -->
+<!-- This dashboard auto-switches between GitHub-matched light and dark themes and refreshes every 15 minutes via GitHub Actions. -->

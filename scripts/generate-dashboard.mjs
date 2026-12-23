@@ -353,6 +353,7 @@ const QUERY = `
         totalPullRequestContributions
         totalIssueContributions
         totalPullRequestReviewContributions
+        restrictedContributionsCount
       }
       repositories(
         first: 100
@@ -513,6 +514,7 @@ async function fetchDashboardData() {
     stats: {
       contributions: totalContributions,
       commits: user.contributionsCollection.totalCommitContributions,
+      restrictedContributions: user.contributionsCollection.restrictedContributionsCount || 0,
       repos: user.repositories.totalCount,
       stars: totalStars,
       forks: totalForks,
@@ -833,8 +835,22 @@ function renderDashboard(data, T) {
 
   // --- KPI cards -----------------------------------------------------------
   const kpiDefs = [
-    { label: "CONTRIBUTIONS", value: fmt(stats.contributions), sub: "in the last year", color: T.green, icon: "pulse" },
-    { label: "COMMITS", value: fmt(stats.commits), sub: "in the last year", color: T.blue, icon: "commit" },
+    {
+      label: "CONTRIBUTIONS",
+      value: fmt(stats.contributions),
+      sub: stats.restrictedContributions > 0 ? "public + private activity" : "in the last year",
+      color: T.green,
+      icon: "pulse",
+    },
+    {
+      label: "PUBLIC COMMITS",
+      value: fmt(stats.commits),
+      sub: stats.restrictedContributions > 0
+        ? `${fmt(stats.restrictedContributions)} private contributions`
+        : "in the last year",
+      color: T.blue,
+      icon: "commit",
+    },
     {
       label: "PUBLIC REPOS",
       value: fmt(stats.repos),
@@ -1172,12 +1188,12 @@ function renderDashboard(data, T) {
   <g>
     <line x1="40" y1="1076" x2="1160" y2="1076" stroke="url(#dividerGrad)" stroke-width="1"/>
     <text x="${M}" y="1106" class="mono" font-size="10.8" font-weight="500" letter-spacing="1.2" fill="${T.footerText}">${esc(PERSON.name.toUpperCase())}  /  ${esc(PERSON.title.toUpperCase())}  /  ${esc(PERSON.handle.toUpperCase())}</text>
-    <text x="1160" y="1106" text-anchor="end" class="mono" font-size="10.8" font-weight="500" letter-spacing="1.2" fill="${T.footerText}">AUTO-REFRESHED DAILY VIA GITHUB ACTIONS</text>
+    <text x="1160" y="1106" text-anchor="end" class="mono" font-size="10.8" font-weight="500" letter-spacing="1.2" fill="${T.footerText}">AUTO-REFRESHED EVERY 15 MIN VIA GITHUB ACTIONS</text>
   </g>`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="dashTitle dashDesc">
   <title id="dashTitle">${esc(PERSON.name)} — Live GitHub Dashboard</title>
-  <desc id="dashDesc">Contributions: ${fmt(stats.contributions)}; public repositories: ${fmt(stats.repos)}; stars: ${fmt(stats.stars)}; followers: ${fmt(stats.followers)}. Top languages: ${esc(languages.map((l) => `${l.name} ${formatPercent(l.fraction)}`).join(", ") || "none yet")}. Spotlight repository: ${esc(data.spotlight?.name || "none")}.</desc>
+  <desc id="dashDesc">Contributions: ${fmt(stats.contributions)} including ${fmt(stats.restrictedContributions)} private contributions; public commits: ${fmt(stats.commits)}; public repositories: ${fmt(stats.repos)}; stars: ${fmt(stats.stars)}; followers: ${fmt(stats.followers)}. Top public languages: ${esc(languages.map((l) => `${l.name} ${formatPercent(l.fraction)}`).join(", ") || "none yet")}. Spotlight repository: ${esc(data.spotlight?.name || "none")}.</desc>
   ${defs}
   <g clip-path="url(#frameClip)">
     <rect width="${W}" height="${H}" fill="url(#dbBg)"/>
@@ -1212,5 +1228,5 @@ for (const themeName of THEME_ORDER) {
 }
 
 console.log(
-  `Dashboard updated for @${LOGIN} (light + dark): ${data.stats.contributions} contributions, ${data.stats.repos} repos, ${data.stats.stars} stars, ${data.stats.followers} followers, ${data.languages.length} languages.`,
+  `Dashboard updated for @${LOGIN} (light + dark): ${data.stats.contributions} contributions (${data.stats.restrictedContributions} private), ${data.stats.commits} public commits, ${data.stats.repos} public repos, ${data.stats.stars} stars, ${data.stats.followers} followers, ${data.languages.length} public languages.`,
 );
