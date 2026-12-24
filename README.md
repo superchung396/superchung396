@@ -7,9 +7,9 @@
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/dashboard-dark-8910636df7.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./assets/dashboard-light-8910636df7.svg">
-  <img src="./assets/dashboard-light-8910636df7.svg" alt="Live GitHub dashboard for Aaron Chung: contributions, commits, public repositories, stars, followers, contribution heatmap, monthly cadence, language breakdown, engineering breadth radar, and project spotlight." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/dashboard-dark-0333b4208f.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/dashboard-light-0333b4208f.svg">
+  <img src="./assets/dashboard-light-0333b4208f.svg" alt="Live GitHub dashboard for Aaron Chung: contributions, commits, public repositories, stars, followers, contribution heatmap, monthly cadence, language breakdown, engineering breadth radar, and project spotlight." width="100%">
 </picture>
 
 <br/>
