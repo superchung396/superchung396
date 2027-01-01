@@ -245,7 +245,7 @@
     <circle cx="706" cy="966" r="4.5" fill="#1b7c83"/><text x="718" y="971" font-size="13.5" font-weight="600" fill="#1f2328">Python</text><text x="774" y="971" class="mono" font-size="11.5" fill="#6e7781">59%</text>
     <text x="1132" y="971" text-anchor="end" class="mono" font-size="11.2" font-weight="500" letter-spacing=".6" fill="#6e7781"><tspan fill="#9a6700" font-size="13">★</tspan><tspan dx="4" fill="#1f2328" font-weight="700">0</tspan><tspan dx="16" fill="#6e7781">FORKS</tspan><tspan dx="5" fill="#1f2328" font-weight="700">0</tspan></text>
     <line x1="700" y1="990" x2="1110" y2="990" stroke="#eaeef2" stroke-width="1"/>
-    <text x="700" y="1009" class="mono" font-size="10.3" font-weight="500" letter-spacing=".9" fill="#6e7781">LAST PUSH · DEC 31, 2026</text>
+    <text x="700" y="1009" class="mono" font-size="10.3" font-weight="500" letter-spacing=".9" fill="#6e7781">LAST PUSH · JAN 1, 2027</text>
   </g>
     
   <g>
